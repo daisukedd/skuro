@@ -1,0 +1,9 @@
+node_modules/
+dist/
+releases/
+coverage/
+*.log
+.env*
+*.pem
+*.crx
+.DS_Store
