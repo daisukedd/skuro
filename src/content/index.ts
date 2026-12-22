@@ -1,10 +1,19 @@
-import './fetch-bridge.ts';
-import { disable, enable, isEnabled } from 'darkreader';
+import { startEngine, stopEngine } from './engine.ts';
 import type { StatusRequest, StatusResponse } from '../shared/messages.ts';
-import { PRESETS } from '../shared/presets.ts';
-import { SETTINGS_KEY, shouldDarken, withDefaults, type Settings } from '../shared/settings.ts';
+import {
+  getLook,
+  isSiteActive,
+  SETTINGS_KEY,
+  shouldDarken,
+  withDefaults,
+  type Settings,
+} from '../shared/settings.ts';
 import { fixesKeysFor, resolveFixes, type PageFixes } from '../shared/site-fixes.ts';
+import { getThemeColors } from '../shared/themes.ts';
+import type { Seed } from '../shared/aura.ts';
 import { isPageDark } from './dark-page.ts';
+import { getPaperCSS, setStandalonePaper } from './paper.ts';
+import { watchSiteColor } from './site-color.ts';
 
 const RECHECK_DELAY = 300;
 
@@ -18,28 +27,41 @@ const site = getSite();
 let settings: Settings;
 let pageFixes: PageFixes;
 let pageIsDark = false;
+let seed: Seed | null = null;
 
 function applyTheme(): void {
-  if (shouldDarken(settings, site, pageIsDark)) {
-    const { brightness, contrast, sepia, grayscale } = settings;
-    const colors = PRESETS[settings.preset];
-    enable(
-      {
-        brightness,
-        contrast,
-        sepia,
-        grayscale,
-        darkSchemeBackgroundColor: colors.background,
-        darkSchemeTextColor: colors.text,
-      },
-      {
-        ...pageFixes.fixes,
-        disableStyleSheetsProxy: false,
-      },
-    );
-  } else if (isEnabled()) {
-    disable();
+  const look = getLook(settings, site);
+  const { theme, paperTone, brightness, contrast } = look;
+  const isPaper = theme === 'paper';
+  const paperCSS = isPaper ? getPaperCSS(paperTone) : '';
+
+  if (!shouldDarken(settings, site, pageIsDark)) {
+    stopEngine();
+    setStandalonePaper(isPaper && isSiteActive(settings, site, pageIsDark) ? paperCSS : null);
+    return;
   }
+
+  setStandalonePaper(null);
+  const { background, text } = getThemeColors(look, seed);
+  startEngine(
+    {
+      mode: isPaper && paperTone === 'light' ? 0 : 1,
+      brightness,
+      contrast,
+      // No Paper, a página já fica sem cor.
+      sepia: isPaper ? 0 : look.sepia,
+      grayscale: isPaper ? 100 : look.grayscale,
+      darkSchemeBackgroundColor: background,
+      darkSchemeTextColor: text,
+      lightSchemeBackgroundColor: background,
+      lightSchemeTextColor: text,
+    },
+    {
+      ...pageFixes.fixes,
+      css: `${pageFixes.fixes.css}\n${paperCSS}`,
+      disableStyleSheetsProxy: false,
+    },
+  );
 }
 
 function checkPage(): void {
@@ -89,6 +111,11 @@ async function main(): Promise<void> {
   pageFixes = resolveFixes(url, stored);
   pageIsDark = pageFixes.isDarkSite;
 
+  seed = watchSiteColor((detected) => {
+    seed = detected;
+    if (getLook(settings, site).theme === 'aura') applyTheme();
+  });
+
   applyTheme();
   watchPage();
 
@@ -102,15 +129,29 @@ async function main(): Promise<void> {
 
   chrome.runtime.onMessage.addListener(
     (message: StatusRequest, _sender, sendResponse: (response: StatusResponse) => void) => {
-      if (message.type === 'skuro:status') sendResponse({ site, pageIsDark });
+      if (message.type === 'skuro:status') sendResponse({ site, pageIsDark, seed });
     },
   );
+}
+
+/**
+ * Abas que carregam durante a instalação podem receber o script duas vezes, e dois motores na mesma
+ * página desligam um ao outro. Após uma atualização, a instância antiga perde o acesso à extensão e
+ * pode ser substituída.
+ */
+function claimPage(): boolean {
+  const { runtime } = chrome;
+  const scope = window as { skuroIsAlive?: () => boolean };
+  if (scope.skuroIsAlive?.()) return false;
+  scope.skuroIsAlive = () => (runtime.id as string | undefined) !== undefined;
+  return true;
 }
 
 // Fora de documentos HTML (XML, SVG, PDF) não há tema a aplicar.
 if (
   document.documentElement instanceof HTMLHtmlElement &&
-  document.contentType !== 'application/pdf'
+  document.contentType !== 'application/pdf' &&
+  claimPage()
 ) {
   void main();
 }

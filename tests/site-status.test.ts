@@ -5,12 +5,18 @@ import { withDefaults, type Settings } from '../src/shared/settings.ts';
 const site = 'example.com';
 
 it.each<[string, Partial<Settings>, boolean | null, ReturnType<typeof getSiteState>]>([
-  ['página bloqueada', {}, null, { darken: false, message: 'siteUnavailable' }],
-  ['página clara', {}, false, { darken: true, message: 'siteActive' }],
-  ['página já escura', {}, true, { darken: false, message: 'siteAlreadyDark' }],
-  ['desligada no site', { sites: { [site]: 'off' } }, false, { darken: false, message: 'siteOff' }],
-  ['desligada no geral', { enabled: false }, false, { darken: true, message: 'globalOff' }],
+  ['página bloqueada', {}, null, { active: false, message: 'siteUnavailable' }],
+  ['página clara', {}, false, { active: true, message: 'siteActive' }],
+  ['página já escura', {}, true, { active: false, message: 'siteAlreadyDark' }],
+  [
+    'desligada no site',
+    { sites: { [site]: { active: false } } },
+    false,
+    { active: false, message: 'siteOff' },
+  ],
+  ['desligada no geral', { enabled: false }, false, { active: false, message: 'globalOff' }],
+  ['Paper em página já escura', { theme: 'paper' }, true, { active: true, message: 'paperActive' }],
 ])('%s', (_, settings, pageIsDark, expected) => {
-  const status = pageIsDark === null ? null : { site, pageIsDark };
+  const status = pageIsDark === null ? null : { site, pageIsDark, seed: null };
   expect(getSiteState(withDefaults(settings), status)).toEqual(expected);
 });

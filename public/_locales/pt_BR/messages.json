@@ -8,9 +8,6 @@
   "commandToggle": {
     "message": "Ligar ou desligar o modo escuro"
   },
-  "darkMode": {
-    "message": "Modo escuro"
-  },
   "thisPage": {
     "message": "Esta página"
   },
@@ -27,36 +24,27 @@
     "message": "Já é escuro, cores originais mantidas"
   },
   "siteUnavailable": {
-    "message": "O Chrome não permite extensões aqui"
+    "message": "Indisponível nesta página"
   },
   "globalOff": {
     "message": "Desligado em todos os sites"
   },
-  "themes": {
-    "message": "Tema"
-  },
-  "preset_skuro": {
-    "message": "Padrão"
-  },
-  "preset_oled": {
-    "message": "Preto"
-  },
-  "preset_soft": {
+  "tone_soft": {
     "message": "Suave"
   },
-  "preset_warm": {
+  "tone_warm": {
     "message": "Quente"
   },
-  "preset_midnight": {
+  "tone_midnight": {
     "message": "Noite"
   },
-  "preset_forest": {
+  "tone_forest": {
     "message": "Floresta"
   },
-  "preset_nord": {
+  "tone_nord": {
     "message": "Nord"
   },
-  "preset_dracula": {
+  "tone_dracula": {
     "message": "Dracula"
   },
   "adjustments": {
@@ -80,10 +68,67 @@
   "keepDark": {
     "message": "Manter sites que já são escuros"
   },
-  "shortcutHint": {
-    "message": "Ligar ou desligar"
-  },
   "setShortcut": {
-    "message": "Definir atalho"
+    "message": "Definir"
+  },
+  "everywhere": {
+    "message": "Modo escuro em todos os sites"
+  },
+  "auraNeutral": {
+    "message": "Neutra"
+  },
+  "auraHint": {
+    "message": "Cor do site"
+  },
+  "paperTone": {
+    "message": "Tom do papel"
+  },
+  "paperDark": {
+    "message": "Escuro"
+  },
+  "paperLight": {
+    "message": "Claro"
+  },
+  "paperActive": {
+    "message": "Modo Paper ligado"
+  },
+  "modes": {
+    "message": "Modo"
+  },
+  "modeAura": {
+    "message": "Aura"
+  },
+  "modePaper": {
+    "message": "Paper"
+  },
+  "modeTone": {
+    "message": "Tom"
+  },
+  "tone_neutral": {
+    "message": "Neutro"
+  },
+  "tone_black": {
+    "message": "Preto"
+  },
+  "shortcut": {
+    "message": "Atalho"
+  },
+  "auraDescription": {
+    "message": "Escuro na cor da marca"
+  },
+  "paperDescription": {
+    "message": "Para focar na leitura"
+  },
+  "sitePreset": {
+    "message": "Preset deste site"
+  },
+  "sitePresetOff": {
+    "message": "Usando os ajustes de todos os sites"
+  },
+  "sitePresetOn": {
+    "message": "Salvo. Mudanças valem só aqui"
+  },
+  "paperTitle": {
+    "message": "Tons de cinza"
   }
 }

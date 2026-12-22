@@ -1,7 +1,9 @@
-import type { FetchRequest, FetchResponse } from '../shared/messages.ts';
+import type { Seed } from '../shared/aura.ts';
+import type { FetchResponse, Request, StatusRequest, StatusResponse } from '../shared/messages.ts';
 import { loadSettings, saveSettings } from '../shared/settings.ts';
 import { isFixesKey, toStorage, type SiteIndex } from '../shared/site-fixes.ts';
 import { fetchResource } from './fetch-resource.ts';
+import { getCachedIconSeed, getDeclaredIconSeed } from './site-color.ts';
 
 async function installFixes(): Promise<void> {
   const response = await fetch(chrome.runtime.getURL('site-fixes.json'));
@@ -49,17 +51,36 @@ chrome.commands.onCommand.addListener((command) => {
   void loadSettings().then((settings) => saveSettings({ ...settings, enabled: !settings.enabled }));
 });
 
-chrome.runtime.onMessage.addListener(
-  (message: FetchRequest, sender, sendResponse: (response: FetchResponse) => void) => {
-    if (message.type !== 'skuro:fetch') return false;
-    fetchResource(message, sender.origin ?? '').then(
-      (data) => {
-        sendResponse({ data });
-      },
-      (error: unknown) => {
-        sendResponse({ error: String(error) });
-      },
-    );
-    return true;
-  },
-);
+async function getTabSeed(tabId: number): Promise<Seed | null> {
+  const request: StatusRequest = { type: 'skuro:status' };
+  const status: StatusResponse = await chrome.tabs.sendMessage(tabId, request, { frameId: 0 });
+  return status.seed;
+}
+
+async function handle(request: Request, sender: chrome.runtime.MessageSender): Promise<unknown> {
+  switch (request.type) {
+    case 'skuro:fetch':
+      try {
+        return { data: await fetchResource(request, sender.origin ?? '') } satisfies FetchResponse;
+      } catch (error) {
+        return { error: String(error) } satisfies FetchResponse;
+      }
+    case 'skuro:find-icon-seed':
+      if (request.iconUrl) {
+        return getDeclaredIconSeed(request.iconUrl, sender.origin ?? '').catch(() => null);
+      }
+      return sender.tab?.url ? getCachedIconSeed(sender.tab.url).catch(() => null) : null;
+    case 'skuro:seed':
+      // Falha apenas se a aba já tiver sido fechada.
+      return sender.tab?.id === undefined
+        ? null
+        : chrome.tabs.sendMessage(sender.tab.id, request).catch(() => null);
+    case 'skuro:get-seed':
+      return sender.tab?.id === undefined ? null : getTabSeed(sender.tab.id).catch(() => null);
+  }
+}
+
+chrome.runtime.onMessage.addListener((request: Request, sender, sendResponse) => {
+  void handle(request, sender).then(sendResponse);
+  return true;
+});

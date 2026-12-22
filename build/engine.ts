@@ -6,11 +6,11 @@ const PROXY_ID = 'virtual:darkreader-proxy';
 const ENGINE = fileURLToPath(import.meta.resolve('darkreader/darkreader.mjs'));
 
 function matchOnce(source: string, pattern: RegExp): string {
-  const matches = source.match(new RegExp(pattern, 'gm')) ?? [];
-  if (matches.length !== 1 || !matches[0]) {
+  const [match, ...others] = source.matchAll(new RegExp(pattern, 'gm'));
+  if (!match || others.length > 0) {
     throw new Error(`O pacote darkreader mudou; revise build/engine.ts (${String(pattern)})`);
   }
-  return matches[0];
+  return match[0];
 }
 
 const PATCHES: { pattern: RegExp; replacement: string }[] = [
@@ -30,6 +30,39 @@ const PATCHES: { pattern: RegExp; replacement: string }[] = [
   {
     pattern: /(?<=svg\.removeAttribute\("data-darkreader-inline-invert"\);\s*\}\s*\}\));/,
     replacement: '.catch(() => {});',
+  },
+  // Um elemento personalizado pode ser definido depois de o motor ter sido reiniciado.
+  {
+    pattern: /elementsDefinitionCallback\(Array\.from\(elements\)\)/,
+    replacement: 'elementsDefinitionCallback(Array.from(elements ?? []))',
+  },
+  // Sem cor, só a luminosidade distingue o texto do fundo. O motor a ajusta antes de remover a cor,
+  // o que deixava textos vermelhos e azuis escuros demais; com 100% de cinza, a ordem é invertida.
+  {
+    pattern: /const hsl = rgbToHSL\(rgb\);(?=\s*const pole = poleColor)/,
+    replacement: `
+    if (theme.grayscale === 100) {
+      const gray = Math.round(0.2126 * rgb.r + 0.7152 * rgb.g + 0.0722 * rgb.b);
+      rgb = {...rgb, r: gray, g: gray, b: gray};
+    }
+    const hsl = rgbToHSL(rgb);`,
+  },
+  // No Paper claro, escurece textos de tom médio, que sumiriam no fundo cinza. Textos claros ficam
+  // como estão, pois são usados sobre fundos escuros.
+  {
+    pattern: /(?<=function _modifyForegroundColor\(rgb, theme\) \{\s*if \(theme\.mode === 0\) \{)/,
+    replacement: `
+      const luma = 0.2126 * rgb.r + 0.7152 * rgb.g + 0.0722 * rgb.b;
+      if (theme.grayscale === 100 && luma > 60 && luma < 160) {
+        rgb = {...rgb, r: 60, g: 60, b: 60};
+      }`,
+  },
+  // Ao ser encerrado, o motor esquecia de descartar as versões escuras das folhas adotadas e as
+  // reutilizava com as cores do tema anterior.
+  {
+    pattern: /(?<=cleaners\.splice\(0\);\s*)cancelAsyncOperations = true;(?=\s*clear\(\);)/,
+    replacement:
+      'cancelAsyncOperations = true; getAdoptedSheets(node).forEach((s) => overridesBySource.delete(s));',
   },
 ];
 

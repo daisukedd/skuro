@@ -1,8 +1,12 @@
 import type { StatusRequest, StatusResponse } from '../shared/messages.ts';
 
-/** `null` em páginas onde extensões não rodam, como chrome:// e a Web Store. */
-export async function getActiveTabStatus(): Promise<StatusResponse | null> {
+export async function getActiveTab(): Promise<chrome.tabs.Tab | undefined> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  return tab;
+}
+
+/** `null` em páginas onde extensões não rodam, como chrome:// e a Web Store. */
+export async function getStatus(tab: chrome.tabs.Tab | undefined): Promise<StatusResponse | null> {
   if (tab?.id === undefined) return null;
   const request: StatusRequest = { type: 'skuro:status' };
   try {

@@ -1,46 +1,114 @@
-import { Coffee, Contrast, Palette, Sun, type LucideIcon } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { Button } from '@/popup/components/ui/button';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/popup/components/ui/collapsible';
+import { Field, FieldGroup, FieldLabel, FieldTitle } from '@/popup/components/ui/field';
+import { Kbd } from '@/popup/components/ui/kbd';
+import { Separator } from '@/popup/components/ui/separator';
 import { Slider } from '@/popup/components/ui/slider';
-import type { Settings } from '../../shared/settings.ts';
+import { Switch } from '@/popup/components/ui/switch';
+import { DEFAULT_LOOK, type Look } from '../../shared/settings.ts';
+import { openShortcutSettings } from '../chrome-api.ts';
 import { t } from '../i18n.ts';
 
-export type Adjustment = 'brightness' | 'contrast' | 'sepia' | 'grayscale';
-
-const SLIDERS: { id: Adjustment; icon: LucideIcon; min: number; max: number }[] = [
-  { id: 'brightness', icon: Sun, min: 50, max: 150 },
-  { id: 'contrast', icon: Contrast, min: 50, max: 150 },
-  { id: 'sepia', icon: Coffee, min: 0, max: 100 },
-  { id: 'grayscale', icon: Palette, min: 0, max: 100 },
-];
+/** Sépia e cinza ficam por último: não têm efeito no Paper, que os oculta. */
+const SLIDERS = [
+  { id: 'brightness', min: 50, max: 150 },
+  { id: 'contrast', min: 50, max: 150 },
+  { id: 'sepia', min: 0, max: 100 },
+  { id: 'grayscale', min: 0, max: 100 },
+] as const;
 
 interface AdjustmentsProps {
-  settings: Settings;
-  disabled: boolean;
-  onChange: (id: Adjustment, value: number) => void;
+  look: Look;
+  detectDarkPages: boolean;
+  shortcut: string;
+  onLookChange: (changes: Partial<Look>) => void;
+  onDetectChange: (detectDarkPages: boolean) => void;
 }
 
-export function Adjustments({ settings, disabled, onChange }: AdjustmentsProps) {
+export function Adjustments({
+  look,
+  detectDarkPages,
+  shortcut,
+  onLookChange,
+  onDetectChange,
+}: AdjustmentsProps) {
+  const [open, setOpen] = useState(false);
+  const sliders = look.theme === 'paper' ? SLIDERS.slice(0, 2) : SLIDERS;
+  const isAdjusted = sliders.some(({ id }) => look[id] !== DEFAULT_LOOK[id]);
+
   return (
-    <div className="grid gap-3.5">
-      {SLIDERS.map(({ id, icon: Icon, min, max }) => (
-        <div key={id} className="flex items-center gap-2.5 text-xs">
-          <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-          <span className="w-16 shrink-0">{t(id)}</span>
-          <Slider
-            aria-label={t(id)}
-            min={min}
-            max={max}
-            step={5}
-            value={[settings[id]]}
-            disabled={disabled}
-            onValueChange={([value]) => {
-              if (value !== undefined) onChange(id, value);
-            }}
+    <Collapsible open={open} onOpenChange={setOpen} className="relative">
+      <CollapsibleTrigger asChild>
+        <Button
+          variant="ghost"
+          className="group h-11 w-full justify-between rounded-none px-4 text-[13px] font-normal text-muted-foreground has-[>svg]:px-4 data-[state=open]:text-foreground"
+        >
+          {t('adjustments')}
+          <ChevronDown
+            className="transition-transform group-data-[state=open]:rotate-180"
+            aria-hidden
           />
-          <span className="w-9 shrink-0 text-right text-muted-foreground tabular-nums">
-            {settings[id]}%
-          </span>
-        </div>
-      ))}
-    </div>
+        </Button>
+      </CollapsibleTrigger>
+      {open && isAdjusted && (
+        <Button
+          variant="ghost"
+          size="xs"
+          className="absolute top-2.5 right-10 font-normal text-muted-foreground"
+          onClick={() => {
+            const { brightness, contrast, sepia, grayscale } = DEFAULT_LOOK;
+            onLookChange({ brightness, contrast, sepia, grayscale });
+          }}
+        >
+          {t('reset')}
+        </Button>
+      )}
+      <CollapsibleContent>
+        <FieldGroup className="gap-3.5 px-4 pt-1 pb-4">
+          {sliders.map(({ id, min, max }) => (
+            <Field key={id} orientation="horizontal">
+              <FieldTitle className="w-20 flex-none!">{t(id)}</FieldTitle>
+              <Slider
+                aria-label={t(id)}
+                min={min}
+                max={max}
+                step={5}
+                value={[look[id]]}
+                onValueChange={([value]) => {
+                  if (value !== undefined) onLookChange({ [id]: value });
+                }}
+              />
+              <span className="w-7 shrink-0 text-right text-muted-foreground tabular-nums">
+                {look[id]}
+              </span>
+            </Field>
+          ))}
+          <Separator />
+
+          <Field orientation="horizontal">
+            <FieldLabel htmlFor="keep-dark" className="flex-1">
+              {t('keepDark')}
+            </FieldLabel>
+            <Switch id="keep-dark" checked={detectDarkPages} onCheckedChange={onDetectChange} />
+          </Field>
+          <Field orientation="horizontal">
+            <FieldTitle className="flex-1">{t('shortcut')}</FieldTitle>
+            {shortcut ? (
+              <Kbd>{shortcut}</Kbd>
+            ) : (
+              <Button variant="outline" size="xs" onClick={openShortcutSettings}>
+                {t('setShortcut')}
+              </Button>
+            )}
+          </Field>
+        </FieldGroup>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }

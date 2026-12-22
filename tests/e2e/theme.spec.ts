@@ -145,6 +145,66 @@ test('SVGs com acentos ou inválidos não interrompem o tema', async ({ page: ta
   expect(errors).toEqual([]);
 });
 
+test('troca de tema por completo, sem clarear a página', async ({ page: tab, host, configure }) => {
+  const errors: Error[] = [];
+  tab.on('pageerror', (error) => errors.push(error));
+  const cdn = await host({
+    '/cdn.css': { type: 'text/css', body: '.cdn { background: #fff; color: #222 }' },
+  });
+  const url = await host({
+    '/': {
+      body: page(
+        `${LIGHT} .channels { background: rgb(var(--white)) }
+         .inline-var { background: rgb(var(--paper)) }`,
+        `<div class="cdn">CDN</div><div class="channels">Canais</div><div class="adopted">Folha</div>
+         <div class="inline-var">Variável</div>
+         <x-later></x-later>${CONTENT}
+         <script>
+           document.documentElement.style.setProperty('--paper', '255, 255, 255');
+           const sheet = new CSSStyleSheet();
+           sheet.replaceSync(':root { --white: 255, 255, 255 } .adopted { background: #fff }');
+           document.adoptedStyleSheets = [sheet];
+           setTimeout(() => customElements.define('x-later', class extends HTMLElement {}), 2500);
+         </script>`,
+        `<link rel="stylesheet" href="${cdn}/cdn.css">`,
+      ),
+    },
+  });
+  await configure({ theme: 'tone', tone: 'nord' });
+  await tab.goto(url);
+  const selectors = ['body', '.cdn', '.channels', '.adopted', '.inline-var'];
+  const colors = () => Promise.all(selectors.map((s) => style(tab, s, 'background-color')));
+  await expect.poll(colors).toEqual(selectors.map(() => 'rgb(46, 52, 64)'));
+
+  // Registra a cor mais clara pintada em cada quadro durante a troca.
+  await tab.evaluate((list) => {
+    const state = window as unknown as { brightest: number };
+    state.brightest = 0;
+    const sample = () => {
+      for (const selector of list) {
+        const element = document.querySelector(selector);
+        if (!element) continue;
+        const [r, g, b, a] = (getComputedStyle(element).backgroundColor.match(/[\d.]+/g) ?? []).map(
+          Number,
+        );
+        if (a !== 0) state.brightest = Math.max(state.brightest, r ?? 0, g ?? 0, b ?? 0);
+      }
+      requestAnimationFrame(sample);
+    };
+    sample();
+  }, selectors);
+
+  await configure({ theme: 'tone', tone: 'black' });
+  await expect.poll(colors).toEqual(selectors.map(() => 'rgb(0, 0, 0)'));
+  await tab.waitForTimeout(2500);
+  expect(await colors()).toEqual(selectors.map(() => 'rgb(0, 0, 0)'));
+  const brightest = await tab.evaluate(
+    () => (window as unknown as { brightest: number }).brightest,
+  );
+  expect(brightest).toBeLessThan(100);
+  expect(errors).toEqual([]);
+});
+
 test('restaura as cores originais ao ser desligada', async ({ page: tab, host, configure }) => {
   await tab.goto(
     await host({ '/': { body: page(LIGHT, `<b style="color: #123456">b</b>${CONTENT}`) } }),
@@ -217,12 +277,36 @@ test.describe('páginas que já são escuras', () => {
   });
 });
 
+test('ignora uma segunda injeção na mesma página', async ({ page: tab, host, worker }) => {
+  await tab.goto(
+    await host({ '/': { body: page(`${LIGHT} html.dark body { background: #101830 }`) } }),
+  );
+  await expectDark(tab, 'body');
+  // Acontece com abas que estão carregando durante a instalação.
+  await worker.evaluate(async () => {
+    const [tab] = await chrome.tabs.query({ url: 'http://127.0.0.1/*' });
+    const target = { tabId: tab?.id ?? 0 };
+    await chrome.scripting.executeScript({ target, files: ['page.js'], world: 'MAIN' });
+    await chrome.scripting.executeScript({ target, files: ['content.js'] });
+  });
+  await tab.waitForTimeout(1000);
+  const engine = tab.locator('html[data-darkreader-mode]');
+  for (let i = 0; i < 3; i++) {
+    await tab.evaluate(() => document.documentElement.classList.add('dark'));
+    await expect(engine).toHaveCount(0);
+    await tab.evaluate(() => document.documentElement.classList.remove('dark'));
+    await expect(engine).toHaveCount(1);
+    await expectDark(tab, 'body');
+  }
+});
+
 test('o popup controla o tema e guarda as preferências', async ({ page: tab, host, openPopup }) => {
   await tab.goto(await host({ '/': { body: page(LIGHT) } }));
   await expectDark(tab, 'body');
   const background = () => style(tab, 'body', 'background-color');
 
   const popup = await openPopup();
+  const popupBackground = await style(popup, 'body', 'background-color');
   const site = popup.getByRole('switch', { name: 'Modo escuro em 127.0.0.1' });
   await site.click();
   await expect.poll(background).toBe(WHITE);
@@ -230,21 +314,262 @@ test('o popup controla o tema e guarda as preferências', async ({ page: tab, ho
   await site.click();
   await expectDark(tab, 'body');
 
+  await popup.getByRole('tab', { name: 'Tom' }).click();
   await popup.getByRole('radio', { name: 'Preto' }).click();
   await expect.poll(background).toBe('rgb(0, 0, 0)');
   await popup.getByRole('radio', { name: 'Nord' }).click();
   await expect.poll(background).toBe('rgb(46, 52, 64)');
+  // A interface da extensão tem cores próprias, que não mudam com o tema.
+  expect(await style(popup, 'body', 'background-color')).toBe(popupBackground);
 
+  const adjustments = popup.getByRole('button', { name: 'Ajustes' });
   const brightness = popup.getByRole('slider', { name: 'Brilho' });
+  await adjustments.click();
   await brightness.press('Home');
   await expect.poll(background).not.toBe('rgb(46, 52, 64)');
 
   await popup.reload();
   await expect(popup.getByRole('radio', { name: 'Nord' })).toBeChecked();
+  await adjustments.click();
   await expect(brightness).toHaveAttribute('aria-valuenow', '50');
   await popup.getByRole('button', { name: 'Restaurar' }).click();
   await expect.poll(background).toBe('rgb(46, 52, 64)');
 
-  await popup.getByRole('switch', { name: 'Modo escuro', exact: true }).click();
+  await popup.getByRole('button', { name: 'Modo escuro em todos os sites' }).click();
   await expect.poll(background).toBe(WHITE);
+});
+
+test('um tom escolhido em um site já escuro é aplicado', async ({ page: tab, host, openPopup }) => {
+  await tab.goto(await host({ '/': { body: page('body { background: #121212; color: #eee }') } }));
+  await tab.waitForTimeout(800);
+  const popup = await openPopup();
+  await expect(popup.getByRole('status')).toHaveText('Já é escuro, cores originais mantidas');
+  await popup.getByRole('tab', { name: 'Tom' }).click();
+  await popup.getByRole('radio', { name: 'Nord' }).click();
+  await expect(popup.getByRole('status')).toHaveText('Modo escuro ligado');
+  await expect.poll(() => style(tab, 'body', 'background-color')).not.toBe('rgb(18, 18, 18)');
+  await popup.getByRole('switch', { name: 'Modo escuro em 127.0.0.1' }).click();
+  await expect.poll(() => style(tab, 'body', 'background-color')).toBe('rgb(18, 18, 18)');
+});
+
+test('salva um preset só para o site', async ({ page: tab, host, openPopup, context }) => {
+  const url = await host({ '/': { body: page(LIGHT) } });
+  await tab.goto(url);
+  const popup = await openPopup();
+  await popup.getByRole('switch', { name: 'Preset deste site' }).click();
+  await popup.getByRole('tab', { name: 'Tom' }).click();
+  await popup.getByRole('radio', { name: 'Preto' }).click();
+  await expect.poll(() => style(tab, 'body', 'background-color')).toBe('rgb(0, 0, 0)');
+
+  // `localhost` é outro site e continua com os ajustes gerais.
+  const other = await context.newPage();
+  await other.goto(url.replace('127.0.0.1', 'localhost'));
+  await expect.poll(() => style(other, 'body', 'background-color')).toBe('rgb(24, 26, 27)');
+
+  await popup.reload();
+  await expect(popup.getByRole('radio', { name: 'Preto' })).toBeChecked();
+  await tab.reload();
+  await expect.poll(() => style(tab, 'body', 'background-color')).toBe('rgb(0, 0, 0)');
+  await popup.getByRole('switch', { name: 'Preset deste site' }).click();
+  await expect.poll(() => style(tab, 'body', 'background-color')).toBe('rgb(24, 26, 27)');
+});
+
+test.describe('Aura', () => {
+  const NEUTRAL = 'rgb(24, 26, 27)';
+  const icon = (color: string) => ({
+    type: 'image/svg+xml',
+    body: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><path fill="${color}" d="M0 0h8v8H0z"/></svg>`,
+  });
+  const linkIcon = '<link rel="icon" href="/icon.svg">';
+  const background = (tab: Page) => () => rgb(tab, 'body', 'background-color');
+
+  test('usa a cor do ícone e a aplica de imediato na visita seguinte', async ({
+    page: tab,
+    host,
+  }) => {
+    const url = await host({
+      '/': {
+        body: page(
+          `${LIGHT} :root { --white: 255, 255, 255 } .channels { background: rgb(var(--white)) }`,
+          `<div class="channels">Card</div>${CONTENT}`,
+          linkIcon,
+        ),
+      },
+      '/icon.svg': icon('#e00000'),
+    });
+    await tab.goto(url);
+    await expect
+      .poll(async () => {
+        const [r = 0, g = 0] = await background(tab)();
+        return r - g;
+      })
+      .toBeGreaterThan(10);
+    await expectDark(tab, 'body');
+    // Cores guardadas em canais também acompanham a troca.
+    const card = () => style(tab, '.channels', 'background-color');
+    await expect.poll(card).toBe(await style(tab, 'body', 'background-color'));
+
+    const aura = await style(tab, 'body', 'background-color');
+    await tab.reload({ waitUntil: 'commit' });
+    await tab.locator('p').first().waitFor();
+    expect(await style(tab, 'body', 'background-color')).toBe(aura);
+  });
+
+  test('não espera a página terminar de carregar', async ({ page: tab, host }) => {
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgWOAAAAGEAOHRqgTyAAAAAElFTkSuQmCC',
+      'base64',
+    );
+    const url = await host({
+      '/': {
+        body: page(LIGHT, `<img src="/never">${CONTENT}`, '<link rel="icon" href="/icon.png">'),
+      },
+      '/icon.png': { type: 'image/png', body: png },
+      '/never': { body: '', hang: true },
+    });
+    await tab.goto(url, { waitUntil: 'commit' });
+    await expect.poll(background(tab)).not.toEqual([24, 26, 27]);
+    await expect.poll(background(tab)).not.toEqual([255, 255, 255]);
+    expect(await tab.evaluate(() => document.readyState)).toBe('interactive');
+  });
+
+  test('prefere theme-color e a estende aos iframes', async ({ page: tab, host }) => {
+    const embed = await host({ '/': { body: page(LIGHT) } });
+    const url = await host({
+      '/': {
+        body: page(
+          LIGHT,
+          `<iframe src="${embed}"></iframe>${CONTENT}`,
+          `<meta name="theme-color" content="#0a66c2">${linkIcon}`,
+        ),
+      },
+      '/icon.svg': icon('#e00000'),
+    });
+    await tab.goto(url);
+    await expect
+      .poll(async () => {
+        const [r = 0, , b = 0] = await background(tab)();
+        return b - r;
+      })
+      .toBeGreaterThan(10);
+    const inner = tab.frameLocator('iframe').locator('body');
+    await expect
+      .poll(() => inner.evaluate((el) => getComputedStyle(el).backgroundColor))
+      .toBe(await style(tab, 'body', 'background-color'));
+  });
+
+  test('fica neutra em sites sem cor marcante', async ({ page: tab, host }) => {
+    await tab.goto(
+      await host({
+        '/': { body: page(LIGHT, CONTENT, linkIcon) },
+        '/icon.svg': icon('#222222'),
+      }),
+    );
+    await tab.waitForTimeout(2500);
+    expect(await style(tab, 'body', 'background-color')).toBe(NEUTRAL);
+  });
+});
+
+test.describe('Paper', () => {
+  test('mantém legíveis os textos coloridos', async ({ page: tab, host, configure }) => {
+    const colors = ['#c4170c', '#0645ad', '#006400', '#b8860b', '#800080'];
+    const body = colors.map((c, i) => `<p class="c${i}" style="color: ${c}">Texto</p>`).join('');
+    const url = await host({ '/': { body: page(LIGHT, body + CONTENT) } });
+    for (const paperTone of ['dark', 'light'] as const) {
+      await configure({ theme: 'paper', paperTone });
+      await tab.goto(url);
+      await expect(tab.locator('html[data-darkreader-mode]')).toHaveCount(1);
+      await tab.waitForTimeout(500);
+      const luminance = async (selector: string, property: string) => {
+        const [r = 0, g = 0, b = 0] = (await rgb(tab, selector, property)).map((v) =>
+          v <= 10 ? v / 3294 : ((v / 255 + 0.055) / 1.055) ** 2.4,
+        );
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const background = await luminance('body', 'background-color');
+      for (const i of colors.keys()) {
+        const text = await luminance(`.c${i}`, 'color');
+        const ratio = (Math.max(text, background) + 0.05) / (Math.min(text, background) + 0.05);
+        expect(ratio, `${colors[i]} no papel ${paperTone}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  const RED_IMAGE =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><path fill="red" d="M0 0h400v200H0z"/></svg>';
+
+  /** Maior diferença entre canais na tela: zero significa que só há tons de cinza. */
+  async function screenStats(tab: Page) {
+    const image = (await tab.screenshot()).toString('base64');
+    return tab.evaluate(async (data) => {
+      const bitmap = await createImageBitmap(
+        await (await fetch(`data:image/png;base64,${data}`)).blob(),
+      );
+      const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d');
+      if (!context) throw new Error('Canvas indisponível');
+      context.drawImage(bitmap, 0, 0);
+      const pixels = context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+      let color = 0;
+      let brightest = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        const channels = [...pixels.subarray(i, i + 3)];
+        color = Math.max(color, Math.max(...channels) - Math.min(...channels));
+        brightest = Math.max(brightest, ...channels);
+      }
+      return { color, brightest };
+    }, image);
+  }
+
+  const site = async (
+    host: (r: Record<string, { body: string; type?: string }>) => Promise<string>,
+    css: string,
+  ) => {
+    const embed = await host({ '/': { body: page('body { background: #ff0; color: #00f }') } });
+    return host({
+      '/': {
+        body: page(
+          `${css} .fixed { position: fixed; bottom: 0; right: 0; background: #0a0; color: #fff }`,
+          `<img src="/red.svg"><iframe src="${embed}"></iframe><p><a href="/">Link</a></p>
+           <div class="fixed">Fixo</div>${CONTENT}`,
+        ),
+      },
+      '/red.svg': { type: 'image/svg+xml', body: RED_IMAGE },
+    });
+  };
+
+  for (const paperTone of ['dark', 'light'] as const) {
+    test(`deixa tudo em tons de cinza, sem branco puro: ${paperTone}`, async ({
+      page: tab,
+      host,
+      configure,
+    }) => {
+      await configure({ theme: 'paper', paperTone });
+      await tab.goto(await site(host, LIGHT));
+      const background = paperTone === 'dark' ? 'rgb(28, 28, 28)' : 'rgb(214, 214, 214)';
+      await expect.poll(() => style(tab, 'body', 'background-color')).toBe(background);
+      await tab.waitForTimeout(800);
+      const { color, brightest } = await screenStats(tab);
+      expect(color).toBeLessThanOrEqual(2);
+      expect(brightest).toBeLessThan(250);
+      expect(await style(tab, 'p a', 'text-decoration-line')).toBe('underline');
+      // O elemento fixo continua preso à janela, e não ao documento.
+      const box = await tab.locator('.fixed').boundingBox();
+      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeCloseTo(720, 0);
+    });
+  }
+
+  test('vale em sites já escuros e sai sem deixar rastros', async ({
+    page: tab,
+    host,
+    configure,
+  }) => {
+    await configure({ theme: 'paper' });
+    await tab.goto(await site(host, 'body { background: #0b1640; color: #eee }'));
+    await tab.waitForTimeout(1000);
+    await expect(tab.locator('html[data-darkreader-mode]')).toHaveCount(0);
+    expect((await screenStats(tab)).color).toBeLessThanOrEqual(2);
+    await configure({ theme: 'aura' });
+    await expect.poll(() => style(tab, 'html', 'filter')).toBe('none');
+    expect((await screenStats(tab)).color).toBeGreaterThan(100);
+  });
 });

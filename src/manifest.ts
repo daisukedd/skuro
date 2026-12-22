@@ -34,8 +34,9 @@ export function createManifest(version: string) {
       { ...MATCHES, matches: [...MATCHES.matches], js: ['page.js'], world: 'MAIN' },
       { ...MATCHES, matches: [...MATCHES.matches], js: ['content.js'] },
     ],
-    // storage: preferências; scripting: aplicar o tema às abas abertas na instalação.
-    permissions: ['storage', 'scripting'],
+    // storage: preferências; scripting: aplicar o tema às abas abertas na instalação;
+    // favicon: descobrir a cor da marca de cada site.
+    permissions: ['storage', 'scripting', 'favicon'],
     // Necessário para ler folhas de estilo hospedadas em outros domínios (CDNs).
     host_permissions: ['<all_urls>'],
     commands: {

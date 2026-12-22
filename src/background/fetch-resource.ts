@@ -44,11 +44,7 @@ async function toDataURL(response: Response): Promise<string> {
   return `data:${response.headers.get('Content-Type') ?? ''};base64,${btoa(binary)}`;
 }
 
-/** Busca CSS e imagens de outra origem, sem cookies, para o cálculo das cores. */
-export async function fetchResource(
-  { url, responseType }: FetchRequest,
-  pageOrigin: string,
-): Promise<string> {
+async function fetchAllowed(url: string, mimeType: string, pageOrigin: string): Promise<Response> {
   if (!isAllowed(url, pageOrigin)) throw new Error(`Recurso não permitido: ${url}`);
 
   const response = await fetch(url, { cache: 'force-cache', credentials: 'omit' });
@@ -56,11 +52,23 @@ export async function fetchResource(
   if (!isAllowed(response.url, pageOrigin)) {
     throw new Error(`Redirecionamento não permitido: ${url}`);
   }
-
-  const expected = responseType === 'text' ? 'text/css' : 'image/';
   const contentType = response.headers.get('Content-Type') ?? '';
-  if (!contentType.toLowerCase().startsWith(expected)) {
+  if (!contentType.toLowerCase().startsWith(mimeType)) {
     throw new Error(`Tipo inesperado (${contentType}): ${url}`);
   }
-  return responseType === 'text' ? response.text() : toDataURL(response);
+  return response;
+}
+
+export async function fetchImage(url: string, pageOrigin: string): Promise<Blob> {
+  return (await fetchAllowed(url, 'image/', pageOrigin)).blob();
+}
+
+/** Busca CSS e imagens de outra origem, sem cookies, para o cálculo das cores. */
+export async function fetchResource(
+  { url, responseType }: FetchRequest,
+  pageOrigin: string,
+): Promise<string> {
+  return responseType === 'text'
+    ? (await fetchAllowed(url, 'text/css', pageOrigin)).text()
+    : toDataURL(await fetchAllowed(url, 'image/', pageOrigin));
 }

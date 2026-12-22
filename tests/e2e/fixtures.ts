@@ -13,7 +13,9 @@ import type { Settings } from '../../src/shared/settings.ts';
 const DIST = fileURLToPath(new URL('../../dist', import.meta.url));
 
 interface Resource {
-  body: string;
+  body: string | Buffer;
+  /** Nunca responde, como um anúncio travado. */
+  hang?: boolean;
   type?: string;
   csp?: string;
 }
@@ -25,13 +27,20 @@ async function serve(resources: Record<string, Resource>) {
       response.writeHead(404).end();
       return;
     }
+    if (resource.hang) return;
     response.setHeader('Content-Type', resource.type ?? 'text/html; charset=utf-8');
     if (resource.csp) response.setHeader('Content-Security-Policy', resource.csp);
     response.end(resource.body);
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address() as AddressInfo;
-  return { port, close: () => server.close() };
+  return {
+    port,
+    close: () => {
+      server.closeAllConnections();
+      server.close();
+    },
+  };
 }
 
 interface Options {
@@ -98,7 +107,7 @@ export const test = base.extend<Options & Fixtures>({
       const popup = await context.newPage();
       await popup.addInitScript(() => {
         const query = chrome.tabs.query.bind(chrome.tabs);
-        chrome.tabs.query = (async () => query({ url: 'http://127.0.0.1/*' })) as typeof query;
+        chrome.tabs.query = (async () => query({ url: 'http://*/*' })) as typeof query;
       });
       await popup.goto(`${extensionUrl}popup/index.html`);
       return popup;

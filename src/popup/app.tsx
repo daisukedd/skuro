@@ -1,153 +1,139 @@
-import type { ReactNode } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { Power } from 'lucide-react';
 import { cn } from 'cn';
 import { Button } from '@/popup/components/ui/button';
-import { Label } from '@/popup/components/ui/label';
 import { Switch } from '@/popup/components/ui/switch';
-import icon from '../../assets/icon.svg';
-import type { StatusResponse } from '../shared/messages.ts';
-import { DEFAULT_SETTINGS, setSite, type Settings } from '../shared/settings.ts';
+import {
+  changeLook,
+  getLook,
+  setSiteActive,
+  setSitePreset,
+  type Look,
+  type Settings,
+} from '../shared/settings.ts';
+import { Field, FieldContent, FieldDescription, FieldLabel } from '@/popup/components/ui/field';
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
+} from '@/popup/components/ui/item';
+import { Separator } from '@/popup/components/ui/separator';
 import { Adjustments } from './components/adjustments.tsx';
-import { PresetPicker } from './components/preset-picker.tsx';
-import { SiteCard } from './components/site-card.tsx';
-import { openShortcutSettings } from './chrome-api.ts';
+import { LookPanel } from './components/look-panel.tsx';
 import { useSettings } from './hooks/use-settings.ts';
+import { useStatus } from './hooks/use-status.ts';
 import { t } from './i18n.ts';
 import { getSiteState } from './site-status.ts';
 
-const { brightness, contrast, sepia, grayscale } = DEFAULT_SETTINGS;
-const DEFAULT_ADJUSTMENTS = { brightness, contrast, sepia, grayscale };
-
-interface SectionProps {
-  title: string;
-  action?: ReactNode;
-  children: ReactNode;
-}
-
-function Section({ title, action, children }: SectionProps) {
-  return (
-    <section className="grid gap-2.5">
-      <div className="flex h-6 items-center justify-between">
-        <h2 className="text-xs font-medium text-muted-foreground">{title}</h2>
-        {action}
-      </div>
-      {children}
-    </section>
-  );
+function getHostname(url: string | undefined): string {
+  const { protocol, hostname } = new URL(url ?? 'about:blank');
+  return /^https?:$/.test(protocol) ? hostname.replace(/^www\./, '') : '';
 }
 
 interface AppProps {
   initialSettings: Settings;
-  status: StatusResponse | null;
+  tab: chrome.tabs.Tab | undefined;
   shortcut: string;
-  version: string;
 }
 
-export function App({ initialSettings, status, shortcut, version }: AppProps) {
+export function App({ initialSettings, tab, shortcut }: AppProps) {
   const [settings, update] = useSettings(initialSettings);
+  const status = useStatus(tab);
   const { enabled } = settings;
-  const siteState = getSiteState(settings, status);
-  const isAdjusted = Object.entries(DEFAULT_ADJUSTMENTS).some(
-    ([id, value]) => settings[id as keyof typeof DEFAULT_ADJUSTMENTS] !== value,
-  );
+  const { active, message } = getSiteState(settings, status);
+  const name = getHostname(tab?.url) || t('thisPage');
+  const site = status?.site ?? '';
+  const look = getLook(settings, site);
+  const hasPreset = Boolean(settings.sites[site]?.look);
+
+  const onLookChange = (changes: Partial<Look>) => {
+    const next = changeLook(settings, site, changes);
+    // Escolher um tema em um site mantido como está é um pedido para aplicá-lo ali.
+    const isKeptDark = message === 'siteAlreadyDark';
+    update(isKeptDark ? setSiteActive(next, site, true, true) : next);
+  };
 
   return (
-    <main className="grid gap-4 p-4">
-      <header className="flex items-center gap-2.5">
-        <img src={icon} alt="" className="size-7" />
-        <h1 className="flex-1 text-base font-semibold">Skuro</h1>
-        <Switch
-          aria-label={t('darkMode')}
-          checked={enabled}
-          onCheckedChange={(checked) => {
-            update({ ...settings, enabled: checked });
+    <main className="grid grid-cols-[minmax(0,1fr)]">
+      <header className="flex h-12 items-center justify-between pr-2 pl-4">
+        <h1 className="text-sm font-semibold tracking-tight">Skuro</h1>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className={cn(!enabled && 'text-muted-foreground')}
+          aria-label={t('everywhere')}
+          aria-pressed={enabled}
+          title={t('everywhere')}
+          onClick={() => {
+            update({ ...settings, enabled: !enabled });
           }}
-        />
-      </header>
-
-      <SiteCard
-        site={status?.site}
-        state={siteState}
-        active={enabled && siteState.darken}
-        disabled={!enabled || !status}
-        onToggle={(darken) => {
-          if (status) update(setSite(settings, status.site, darken, status.pageIsDark));
-        }}
-      />
-
-      <div className={cn('grid gap-4 transition-opacity', !enabled && 'opacity-40')}>
-        <Section title={t('themes')}>
-          <PresetPicker
-            value={settings.preset}
-            disabled={!enabled}
-            onChange={(preset) => {
-              update({ ...settings, preset });
-            }}
-          />
-        </Section>
-
-        <Section
-          title={t('adjustments')}
-          action={
-            <Button
-              variant="ghost"
-              size="xs"
-              className={cn('-mr-1.5 text-muted-foreground', !isAdjusted && 'invisible')}
-              disabled={!enabled}
-              onClick={() => {
-                update({ ...settings, ...DEFAULT_ADJUSTMENTS });
-              }}
-            >
-              <RotateCcw aria-hidden />
-              {t('reset')}
-            </Button>
-          }
         >
-          <Adjustments
-            settings={settings}
-            disabled={!enabled}
-            onChange={(id, value) => {
-              update({ ...settings, [id]: value });
+          <Power aria-hidden />
+        </Button>
+      </header>
+      <Separator />
+
+      <Item className="flex-nowrap py-3">
+        <ItemContent className="min-w-0 gap-0.5">
+          <ItemTitle className="block w-full truncate" title={name}>
+            {name}
+          </ItemTitle>
+          <ItemDescription className="flex items-center gap-1.5 text-xs" role="status">
+            <span
+              className={cn('size-1.5 rounded-full bg-input', active && 'bg-success')}
+              aria-hidden
+            />
+            {message ? t(message) : '\u00a0'}
+          </ItemDescription>
+        </ItemContent>
+        <ItemActions>
+          <Switch
+            aria-label={t('siteToggle', name)}
+            checked={active}
+            disabled={!enabled || !status}
+            onCheckedChange={(next) => {
+              if (status) update(setSiteActive(settings, site, next, status.pageIsDark));
             }}
           />
-        </Section>
+        </ItemActions>
+      </Item>
 
-        <div className="flex items-center justify-between gap-3 border-t pt-3.5">
-          <Label htmlFor="keep-dark" className="text-xs leading-snug font-normal">
-            {t('keepDark')}
-          </Label>
-          <Switch
-            id="keep-dark"
-            size="sm"
-            checked={settings.detectDarkPages}
-            disabled={!enabled}
-            onCheckedChange={(detectDarkPages) => {
+      {enabled && (
+        <>
+          <Separator />
+          <section className="p-4">
+            <LookPanel look={look} seed={status && status.seed} onChange={onLookChange} />
+          </section>
+          <Separator />
+          <Field orientation="horizontal" className="px-4 py-3" data-disabled={!status}>
+            <FieldContent className="gap-0.5">
+              <FieldLabel htmlFor="site-preset">{t('sitePreset')}</FieldLabel>
+              <FieldDescription className="text-xs">
+                {t(hasPreset ? 'sitePresetOn' : 'sitePresetOff')}
+              </FieldDescription>
+            </FieldContent>
+            <Switch
+              id="site-preset"
+              checked={hasPreset}
+              disabled={!status}
+              onCheckedChange={(saved) => {
+                update(setSitePreset(settings, site, saved));
+              }}
+            />
+          </Field>
+          <Separator />
+          <Adjustments
+            look={look}
+            detectDarkPages={settings.detectDarkPages}
+            shortcut={shortcut}
+            onLookChange={onLookChange}
+            onDetectChange={(detectDarkPages) => {
               update({ ...settings, detectDarkPages });
             }}
           />
-        </div>
-      </div>
-
-      <footer className="flex items-center justify-between text-xs text-muted-foreground">
-        <span>
-          {shortcut ? (
-            <>
-              <kbd className="rounded border bg-muted px-1.5 py-0.5 font-sans">{shortcut}</kbd>{' '}
-              {t('shortcutHint')}
-            </>
-          ) : (
-            <Button
-              variant="link"
-              size="xs"
-              className="h-auto p-0 font-normal text-muted-foreground"
-              onClick={openShortcutSettings}
-            >
-              {t('setShortcut')}
-            </Button>
-          )}
-        </span>
-        <span>v{version}</span>
-      </footer>
+        </>
+      )}
     </main>
   );
 }

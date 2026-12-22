@@ -7,8 +7,8 @@
     </mask>
   </defs>
   <g clip-path="url(#window)">
-    <rect width="16" height="16" fill="#1c1b22" />
-    <rect width="16" height="4" fill="#ffc857" />
-    <circle cx="8.2" cy="10" r="4.2" fill="#ffc857" mask="url(#moon)" />
+    <rect width="16" height="16" fill="#18181b" />
+    <rect width="16" height="4" fill="#f4f4f5" />
+    <circle cx="8.2" cy="10" r="4.2" fill="#f4f4f5" mask="url(#moon)" />
   </g>
 </svg>

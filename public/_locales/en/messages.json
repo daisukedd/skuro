@@ -8,9 +8,6 @@
   "commandToggle": {
     "message": "Turn dark mode on or off"
   },
-  "darkMode": {
-    "message": "Dark mode"
-  },
   "thisPage": {
     "message": "This page"
   },
@@ -27,36 +24,27 @@
     "message": "Already dark, original colors kept"
   },
   "siteUnavailable": {
-    "message": "Chrome does not allow extensions here"
+    "message": "Not available on this page"
   },
   "globalOff": {
     "message": "Off for all sites"
   },
-  "themes": {
-    "message": "Theme"
-  },
-  "preset_skuro": {
-    "message": "Default"
-  },
-  "preset_oled": {
-    "message": "Black"
-  },
-  "preset_soft": {
+  "tone_soft": {
     "message": "Soft"
   },
-  "preset_warm": {
+  "tone_warm": {
     "message": "Warm"
   },
-  "preset_midnight": {
+  "tone_midnight": {
     "message": "Midnight"
   },
-  "preset_forest": {
+  "tone_forest": {
     "message": "Forest"
   },
-  "preset_nord": {
+  "tone_nord": {
     "message": "Nord"
   },
-  "preset_dracula": {
+  "tone_dracula": {
     "message": "Dracula"
   },
   "adjustments": {
@@ -80,10 +68,67 @@
   "keepDark": {
     "message": "Keep sites that are already dark"
   },
-  "shortcutHint": {
-    "message": "Turn on or off"
-  },
   "setShortcut": {
-    "message": "Set a shortcut"
+    "message": "Set"
+  },
+  "everywhere": {
+    "message": "Dark mode on all sites"
+  },
+  "auraNeutral": {
+    "message": "Neutral"
+  },
+  "auraHint": {
+    "message": "Site color"
+  },
+  "paperTone": {
+    "message": "Paper tone"
+  },
+  "paperDark": {
+    "message": "Dark"
+  },
+  "paperLight": {
+    "message": "Light"
+  },
+  "paperActive": {
+    "message": "Paper mode on"
+  },
+  "modes": {
+    "message": "Mode"
+  },
+  "modeAura": {
+    "message": "Aura"
+  },
+  "modePaper": {
+    "message": "Paper"
+  },
+  "modeTone": {
+    "message": "Tone"
+  },
+  "tone_neutral": {
+    "message": "Neutral"
+  },
+  "tone_black": {
+    "message": "Black"
+  },
+  "shortcut": {
+    "message": "Shortcut"
+  },
+  "auraDescription": {
+    "message": "In this site’s brand color"
+  },
+  "paperDescription": {
+    "message": "For focused reading"
+  },
+  "sitePreset": {
+    "message": "Preset for this site"
+  },
+  "sitePresetOff": {
+    "message": "Using the settings shared by all sites"
+  },
+  "sitePresetOn": {
+    "message": "Saved. Changes apply only here"
+  },
+  "paperTitle": {
+    "message": "Shades of gray"
   }
 }

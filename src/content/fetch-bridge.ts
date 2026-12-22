@@ -1,10 +1,18 @@
 import type { FetchRequest, FetchResponse } from '../shared/messages.ts';
+import { sendMessage } from './messaging.ts';
 
-// Este módulo deve ser importado antes do motor, que substitui `chrome.runtime.sendMessage`
-// por uma versão que descarta a resposta.
-const sendMessage = chrome.runtime.sendMessage.bind(chrome.runtime) as (
-  message: FetchRequest,
-) => Promise<FetchResponse>;
+const SETTLE_CHECK_INTERVAL = 50;
+const SETTLE_TIMEOUT = 1000;
+
+let pending = 0;
+
+/** Aguarda as buscas em andamento, com um limite para o caso de uma delas travar. */
+export async function whenFetchesSettle(): Promise<void> {
+  const deadline = Date.now() + SETTLE_TIMEOUT;
+  do {
+    await new Promise((resolve) => setTimeout(resolve, SETTLE_CHECK_INTERVAL));
+  } while (pending > 0 && Date.now() < deadline);
+}
 
 interface EngineWindow {
   DarkReader?: {
@@ -16,9 +24,15 @@ interface EngineWindow {
 (window as unknown as EngineWindow).DarkReader = {
   Plugins: {
     async fetch({ url, responseType }) {
-      const response = await sendMessage({ type: 'skuro:fetch', url, responseType });
-      if ('error' in response) throw new Error(response.error);
-      return response.data;
+      pending++;
+      try {
+        const request: FetchRequest = { type: 'skuro:fetch', url, responseType };
+        const response = await sendMessage<FetchResponse>(request);
+        if ('error' in response) throw new Error(response.error);
+        return response.data;
+      } finally {
+        pending--;
+      }
     },
   },
 };

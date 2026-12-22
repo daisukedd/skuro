@@ -1,35 +1,37 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/geist';
 
 @custom-variant dark (&:is(.dark *));
 
-/* O popup tem só a versão escura. */
+/* Identidade fixa da extensão: só cinzas. Não muda com o tema aplicado aos sites. */
 :root {
   color-scheme: dark;
-  --radius: 0.625rem;
-  --background: #131217;
-  --foreground: #f1f0f4;
-  --card: #1c1b22;
-  --primary: #ffc857;
-  --primary-foreground: #1c1b22;
-  --secondary: #2a2932;
-  --secondary-foreground: #f1f0f4;
-  --muted: #2a2932;
-  --muted-foreground: #a5a3b0;
-  --accent: #2a2932;
-  --accent-foreground: #f1f0f4;
-  --destructive: #f2656b;
-  --border: #302f39;
-  --input: #55535f;
-  --ring: #ffc857;
+  --radius: 0.5rem;
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  --primary: #ededed;
+  --primary-foreground: #0a0a0a;
+  --secondary: #1f1f1f;
+  --secondary-foreground: #ededed;
+  --muted: #2e2e2e;
+  --muted-foreground: #a1a1a1;
+  --accent: #1a1a1a;
+  --accent-foreground: #ededed;
+  --destructive: #ff6166;
+  --success: #45dec4;
+  --border: #242424;
+  --input: #454545;
+  --ring: #ededed;
 }
 
 @theme inline {
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+  --radius-xs: 2px;
+  --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -39,6 +41,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-success: var(--success);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -50,6 +53,11 @@
   }
 
   body {
-    @apply w-85 bg-background text-foreground antialiased;
+    @apply w-80 bg-background text-foreground antialiased;
+  }
+
+  /* O Chrome define a fonte do body em páginas de extensões, por isso ela é aplicada aqui. */
+  #root {
+    @apply font-sans text-[13px];
   }
 }

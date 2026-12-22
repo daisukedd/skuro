@@ -8,9 +8,6 @@
   "commandToggle": {
     "message": "Activar o desactivar el modo oscuro"
   },
-  "darkMode": {
-    "message": "Modo oscuro"
-  },
   "thisPage": {
     "message": "Esta página"
   },
@@ -27,36 +24,27 @@
     "message": "Ya es oscuro, se conservan los colores"
   },
   "siteUnavailable": {
-    "message": "Chrome no permite extensiones aquí"
+    "message": "No disponible en esta página"
   },
   "globalOff": {
     "message": "Desactivado en todos los sitios"
   },
-  "themes": {
-    "message": "Tema"
-  },
-  "preset_skuro": {
-    "message": "Original"
-  },
-  "preset_oled": {
-    "message": "Negro"
-  },
-  "preset_soft": {
+  "tone_soft": {
     "message": "Suave"
   },
-  "preset_warm": {
+  "tone_warm": {
     "message": "Cálido"
   },
-  "preset_midnight": {
+  "tone_midnight": {
     "message": "Noche"
   },
-  "preset_forest": {
+  "tone_forest": {
     "message": "Bosque"
   },
-  "preset_nord": {
+  "tone_nord": {
     "message": "Nord"
   },
-  "preset_dracula": {
+  "tone_dracula": {
     "message": "Dracula"
   },
   "adjustments": {
@@ -80,10 +68,67 @@
   "keepDark": {
     "message": "Mantener sitios que ya son oscuros"
   },
-  "shortcutHint": {
-    "message": "Activar o desactivar"
-  },
   "setShortcut": {
-    "message": "Definir un atajo"
+    "message": "Definir"
+  },
+  "everywhere": {
+    "message": "Modo oscuro en todos los sitios"
+  },
+  "auraNeutral": {
+    "message": "Neutro"
+  },
+  "auraHint": {
+    "message": "Color del sitio"
+  },
+  "paperTone": {
+    "message": "Tono del papel"
+  },
+  "paperDark": {
+    "message": "Oscuro"
+  },
+  "paperLight": {
+    "message": "Claro"
+  },
+  "paperActive": {
+    "message": "Modo Paper activado"
+  },
+  "modes": {
+    "message": "Modo"
+  },
+  "modeAura": {
+    "message": "Aura"
+  },
+  "modePaper": {
+    "message": "Paper"
+  },
+  "modeTone": {
+    "message": "Tono"
+  },
+  "tone_neutral": {
+    "message": "Neutro"
+  },
+  "tone_black": {
+    "message": "Negro"
+  },
+  "shortcut": {
+    "message": "Atajo"
+  },
+  "auraDescription": {
+    "message": "Oscuro en el color de la marca"
+  },
+  "paperDescription": {
+    "message": "Para leer con foco"
+  },
+  "sitePreset": {
+    "message": "Preset de este sitio"
+  },
+  "sitePresetOff": {
+    "message": "Usa los ajustes de todos los sitios"
+  },
+  "sitePresetOn": {
+    "message": "Guardado. Los cambios valen solo aquí"
+  },
+  "paperTitle": {
+    "message": "Tonos de gris"
   }
 }

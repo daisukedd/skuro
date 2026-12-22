@@ -5,7 +5,11 @@ destaque, as imagens e o layout das páginas.
 
 - Recalcula cada cor da página, em vez de inverter tudo com um filtro.
 - Mantém intactos os sites que já são escuros e acompanha o botão de tema do próprio site.
-- Oito temas prontos (Padrão, Preto, Suave, Quente, Noite, Floresta, Nord e Dracula).
+- **Aura:** cada site ganha um escuro próprio, gerado a partir da cor da sua marca, com contraste de
+  leitura AAA entre o texto e o fundo do tema.
+- **Paper:** o site inteiro em tons de cinza, como papel eletrônico, na versão escura ou clara.
+- **Tom:** oito cores fixas (Neutro, Preto, Suave, Quente, Noite, Floresta, Nord e Dracula).
+- **Presets por site:** salve o modo e os ajustes de um site sem afetar os demais.
 - Liga e desliga por site, com ajuste de brilho, contraste, sépia e tons de cinza.
 - Interface em inglês, português do Brasil e espanhol, conforme o idioma do navegador.
 - Atalho `Alt+Shift+K` para ligar ou desligar (configurável em `chrome://extensions/shortcuts`).
@@ -62,9 +66,16 @@ tests/            Testes unitários e, em tests/e2e/, testes no Chromium
 O pacote `darkreader` tem versão exata, pois `build/engine.ts` altera trechos dele. Se um trecho mudar
 em uma atualização, o build falha com uma mensagem indicando o que revisar.
 
+### Aura
+
+A cor vem da tag `theme-color` ou, na falta dela, da cor dominante do ícone. Só o matiz e parte da
+saturação são usados: as luminosidades são fixas em OKLCH, o que garante o contraste para qualquer
+marca. Sites sem cor marcante recebem o tom neutro. A cor detectada fica no `localStorage` do próprio
+site, para que a extensão não mantenha uma lista de sites visitados.
+
 ### Tarefas comuns
 
-- **Novo tema:** adicione as cores em `src/shared/presets.ts` e o nome (`preset_<id>`) em cada idioma.
+- **Novo tom:** adicione as cores em `src/shared/themes.ts` e o nome (`tone_<id>`) em cada idioma.
 - **Novo idioma:** copie `public/_locales/en` para a pasta do novo código e traduza as mensagens.
 - **Novo componente shadcn/ui:** `npx shadcn@latest add <componente>`.
 - **Ícone:** edite os SVGs em `assets/` e rode `npm run icons`.
@@ -73,6 +84,7 @@ em uma atualização, o build falha com uma mensagem indicando o que revisar.
 
 - **Ler e alterar dados em todos os sites:** aplicar o tema e ler folhas de estilo de CDNs.
 - **`storage`:** guardar as preferências, somente neste navegador.
+- **`favicon`:** ler o ícone do site, de onde sai a cor da Aura.
 - **`scripting`:** aplicar o tema às abas já abertas quando a extensão é instalada.
 
 Nenhum dado é coletado ou enviado. Recursos de outras origens são buscados sem cookies.

@@ -10,7 +10,10 @@ const resolve = (path: string) => fileURLToPath(new URL(`../${path}`, import.met
 const CONTENT_SCRIPTS = { page: 'src/page/index.ts', content: 'src/content/index.ts' };
 const FIXES = 'vendor/darkreader/dynamic-theme-fixes.config';
 const DARK_SITES = 'vendor/darkreader/dark-sites.config';
-const LICENSE = 'vendor/darkreader/LICENSE';
+const LICENSES = {
+  'LICENSE-darkreader.txt': 'vendor/darkreader/LICENSE',
+  'LICENSE-geist.txt': 'node_modules/@fontsource-variable/geist/LICENSE',
+};
 
 /** Content scripts não aceitam ES modules, então cada um vira um arquivo IIFE independente. */
 async function bundleScript(entry: string, development: boolean) {
@@ -49,7 +52,9 @@ export function chromeExtension(version: string): Plugin {
       const assets = {
         'manifest.json': JSON.stringify(createManifest(version), null, 2),
         'site-fixes.json': JSON.stringify(indexEntries(entries)),
-        'LICENSE-darkreader.txt': read(LICENSE),
+        ...Object.fromEntries(
+          Object.entries(LICENSES).map(([fileName, path]) => [fileName, read(path)]),
+        ),
       };
       for (const [fileName, source] of Object.entries(assets)) {
         this.emitFile({ type: 'asset', fileName, source });
