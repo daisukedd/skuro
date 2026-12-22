@@ -1,0 +1,42 @@
+name: Bug report
+description: Something looks wrong or does not work
+labels: [bug]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Page
+      description: Address of the page where it happens. Leave out private information.
+      placeholder: https://example.com/page
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened
+      description: What you saw, what you expected and how to reproduce it. Screenshots help a lot.
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options: [Aura, Paper, Tone, All of them]
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: Skuro 0.1.0, Chrome 140, Windows 11
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: It does not happen with Skuro turned off
+          required: true
+        - label: No other dark mode extension is active
+          required: true
