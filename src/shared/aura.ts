@@ -1,13 +1,13 @@
 import { oklchToHex, rgbToOklch, type Oklch } from './oklch.ts';
 import type { ThemeColors } from './themes.ts';
 
-/** Cor da marca de um site, a partir da qual o tema Aura é gerado. */
+/** Brand color of a site, from which the Aura theme is generated. */
 export type Seed = Oklch;
 
-/** Abaixo disso a cor parece cinza e não identifica um site. */
+/** Below this, a color looks gray and does not identify a site. */
 const MIN_CHROMA = 0.06;
 const HUE_BINS = 24;
-/** Fração mínima do ícone com cor, para ignorar serrilhado e detalhes. */
+/** Minimum colored fraction of the icon, to ignore antialiasing and small details. */
 const MIN_COVERAGE = 0.04;
 
 export function seedFromRgb(r: number, g: number, b: number): Seed | null {
@@ -15,7 +15,7 @@ export function seedFromRgb(r: number, g: number, b: number): Seed | null {
   return color.c >= MIN_CHROMA ? color : null;
 }
 
-/** Cor dominante de um ícone (pixels RGBA), ignorando transparência, branco, preto e cinza. */
+/** Dominant color of an icon (RGBA pixels), ignoring transparency, white, black and gray. */
 export function seedFromPixels(pixels: Uint8ClampedArray): Seed | null {
   const bins = Array.from({ length: HUE_BINS }, () => ({ weight: 0, l: 0, a: 0, b: 0 }));
   let opaque = 0;
@@ -40,7 +40,7 @@ export function seedFromPixels(pixels: Uint8ClampedArray): Seed | null {
   return { l: l / weight, c: Math.hypot(a, b) / weight, h: Math.atan2(b, a) };
 }
 
-/** Gera um tema com o matiz do site e luminosidades fixas, o que garante a leitura. */
+/** Builds a theme with the site's hue and fixed lightness, which guarantees readability. */
 export function auraColors({ c, h }: Seed): ThemeColors {
   return {
     background: oklchToHex({ l: 0.205, c: Math.min(c * 0.16, 0.026), h }),

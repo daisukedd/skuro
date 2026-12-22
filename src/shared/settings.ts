@@ -1,6 +1,6 @@
 import { PAPERS, THEME_MODES, TONES, type ThemeChoice } from './themes.ts';
 
-/** Tudo o que define a aparência de uma página; é o que um preset guarda. */
+/** Everything that defines how a page looks; this is what a preset stores. */
 export interface Look extends ThemeChoice {
   brightness: number;
   contrast: number;
@@ -9,17 +9,17 @@ export interface Look extends ThemeChoice {
 }
 
 export interface SiteRule {
-  /** Escolha do usuário de ligar ou desligar; sem ela, vale o automático. */
+  /** The user's choice to turn it on or off; without it, the automatic behavior applies. */
   active?: boolean;
-  /** Preset salvo só para este site. */
+  /** Preset saved for this site only. */
   look?: Look;
 }
 
 export interface Settings extends Look {
   enabled: boolean;
-  /** Mantém intactas as páginas que já são escuras. */
+  /** Leaves pages that are already dark untouched. */
   detectDarkPages: boolean;
-  /** Regras por hostname. */
+  /** Rules by hostname. */
   sites: Record<string, SiteRule>;
 }
 
@@ -48,7 +48,7 @@ function parseLook(stored: Partial<Look> | undefined): Look {
     ...stored,
   };
   return {
-    // Um tema pode deixar de existir entre versões.
+    // A theme may cease to exist between versions.
     theme: THEME_MODES.includes(theme) ? theme : DEFAULT_LOOK.theme,
     tone: Object.hasOwn(TONES, tone) ? tone : DEFAULT_LOOK.tone,
     paperTone: Object.hasOwn(PAPERS, paperTone) ? paperTone : DEFAULT_LOOK.paperTone,
@@ -59,7 +59,7 @@ function parseLook(stored: Partial<Look> | undefined): Look {
   };
 }
 
-/** Antes dos presets, a regra de um site era apenas `on` ou `off`. */
+/** Before presets, a site rule was just `on` or `off`. */
 function parseRule(stored: SiteRule | 'on' | 'off'): SiteRule {
   if (typeof stored === 'string') return { active: stored === 'on' };
   const rule: SiteRule = {};
@@ -89,7 +89,7 @@ export async function saveSettings(settings: Settings): Promise<void> {
   await chrome.storage.local.set({ [SETTINGS_KEY]: settings });
 }
 
-/** Aparência em uso em um site: o preset dele ou a geral. */
+/** Look in use on a site: its own preset or the shared one. */
 export function getLook(settings: Settings, site: string): Look {
   return settings.sites[site]?.look ?? parseLook(settings);
 }
@@ -98,13 +98,13 @@ export function shouldDarken(settings: Settings, site: string, pageIsDark: boole
   if (!settings.enabled) return false;
   const rule = settings.sites[site];
   if (rule?.active !== undefined) return rule.active;
-  // Um preset salvo é uma escolha explícita, que vale também em páginas já escuras.
+  // A saved preset is an explicit choice, so it also applies to pages that are already dark.
   return Boolean(rule?.look) || !(settings.detectDarkPages && pageIsDark);
 }
 
 /**
- * Se a extensão altera a página de alguma forma. O Paper também vale para páginas que já são
- * escuras: elas mantêm o próprio tema, mas perdem as cores.
+ * Whether the extension changes the page in any way. Paper also applies to pages that are already
+ * dark: they keep their own theme but lose their colors.
  */
 export function isSiteActive(settings: Settings, site: string, pageIsDark: boolean): boolean {
   if (getLook(settings, site).theme === 'paper') {
@@ -119,7 +119,7 @@ function setRule(settings: Settings, site: string, rule: SiteRule): Settings {
   return { ...settings, sites };
 }
 
-/** Liga ou desliga a extensão em um site, guardando a escolha só se ela diferir do automático. */
+/** Turns a site on or off, storing the choice only if it differs from the automatic one. */
 export function setSiteActive(
   settings: Settings,
   site: string,
@@ -132,14 +132,14 @@ export function setSiteActive(
   return setRule(settings, site, look ? { active, look } : { active });
 }
 
-/** Altera a aparência: a do preset do site, se houver um, ou a geral. */
+/** Changes the look: the one in the site's preset, if there is one, or the shared one. */
 export function changeLook(settings: Settings, site: string, changes: Partial<Look>): Settings {
   const rule = settings.sites[site];
   if (!rule?.look) return { ...settings, ...changes };
   return setRule(settings, site, { ...rule, look: { ...rule.look, ...changes } });
 }
 
-/** Salva a aparência em uso como preset do site ou, ao desfazer, volta a usar a geral. */
+/** Saves the current look as the site's preset or, when undone, goes back to the shared one. */
 export function setSitePreset(settings: Settings, site: string, saved: boolean): Settings {
   const { active } = settings.sites[site] ?? {};
   const rule: SiteRule = active === undefined ? {} : { active };

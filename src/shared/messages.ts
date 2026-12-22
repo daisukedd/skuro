@@ -1,6 +1,6 @@
 import type { Seed } from './aura.ts';
 
-/** Content script → background: busca um recurso de outra origem. */
+/** Content script → background: fetches a cross-origin resource. */
 export interface FetchRequest {
   type: 'skuro:fetch';
   url: string;
@@ -9,27 +9,27 @@ export interface FetchRequest {
 
 export type FetchResponse = { data: string } | { error: string };
 
-/** Página principal → background: extrai a cor do ícone do site. Responde `Seed | null`. */
+/** Main page → background: extracts the color of the site's icon. Answers `Seed | null`. */
 export interface IconSeedRequest {
   type: 'skuro:find-icon-seed';
-  /** Ícone declarado pela página; sem ele, usa o que o Chrome guardou. */
+  /** Icon declared by the page; without it, uses the one Chrome stored. */
   iconUrl?: string;
 }
 
-/** Iframe → background: pede a cor já detectada pela página principal. */
+/** Iframe → background: asks for the color already detected by the main page. */
 export interface GetSeedRequest {
   type: 'skuro:get-seed';
 }
 
 export type Request = FetchRequest | IconSeedRequest | GetSeedRequest | SeedMessage;
 
-/** Página principal → todos os frames da aba, por meio do background. */
+/** Main page → every frame in the tab, through the background. */
 export interface SeedMessage {
   type: 'skuro:seed';
   seed: Seed | null;
 }
 
-/** Popup ou background → página principal. */
+/** Popup or background → main page. */
 export interface StatusRequest {
   type: 'skuro:status';
 }

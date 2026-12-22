@@ -19,7 +19,7 @@ function hasUnreadableSheets(): boolean {
   });
 }
 
-/** Mantém o fundo do tema enquanto folhas de estilo de outra origem são buscadas de novo. */
+/** Keeps the theme background while cross-origin style sheets are fetched again. */
 function coverPage(theme: EngineTheme): void {
   const isLight = theme.mode === 0;
   const background = isLight ? theme.lightSchemeBackgroundColor : theme.darkSchemeBackgroundColor;
@@ -37,7 +37,7 @@ function coverPage(theme: EngineTheme): void {
   });
 }
 
-/** Desliga o motor e remove as variáveis que ele deixa no `<html>`, que venceriam as do novo tema. */
+/** Stops the engine and removes the variables it leaves on `<html>`, which would beat new ones. */
 function shutDown(): void {
   disable();
   const { style } = document.documentElement;
@@ -54,13 +54,13 @@ function restart(theme: EngineTheme, fixes: EngineFixes): void {
 }
 
 /**
- * Ativa ou atualiza o tema. Em um tema já ativo, o motor troca na hora apenas as cores que conhece,
- * o que é suficiente durante o arraste de um controle. Cores guardadas em canais, como
- * `rgb(var(--cor))`, e folhas adotadas exigem reiniciá-lo, o que é feito quando a mudança termina.
+ * Enables or updates the theme. On an active theme, the engine instantly swaps only the colors it
+ * knows, which is enough while a slider is dragged. Colors stored as channels, such as
+ * `rgb(var(--color))`, and adopted sheets need a restart, done once the change settles.
  */
 export function startEngine(theme: EngineTheme, fixes: EngineFixes): void {
   const previous = applied;
-  // O motor não sabe atualizar estas opções em um tema já ativo.
+  // The engine cannot update these options on an active theme.
   const next = { theme: JSON.stringify(theme), structure: `${theme.mode} ${fixes.css}` };
   if (isEnabled() && next.theme === previous.theme && next.structure === previous.structure) return;
 

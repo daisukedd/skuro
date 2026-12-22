@@ -5,8 +5,8 @@ export function useSettings(initial: Settings) {
   const [settings, setSettings] = useState(initial);
   const pendingWrites = useRef(0);
 
-  // Acompanha mudanças externas, como o atalho de teclado. As escritas do próprio popup são
-  // ignoradas para que um valor antigo não mova um controle durante o arraste.
+  // Follows external changes, such as the keyboard shortcut. The popup's own writes are ignored so
+  // that a stale value does not move a slider while it is dragged.
   useEffect(() => {
     const onChanged = (changes: Record<string, chrome.storage.StorageChange>) => {
       const change = changes[SETTINGS_KEY];

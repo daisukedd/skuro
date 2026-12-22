@@ -4,7 +4,7 @@ import { fetchResource, isAllowed } from '../src/background/fetch-resource.ts';
 const PAGE = 'https://example.com';
 
 describe('isAllowed', () => {
-  it('permite recursos públicos e, a partir de páginas locais, recursos locais', () => {
+  it('allows public resources and, from local pages, local resources', () => {
     expect(isAllowed('https://cdn.example.net/a.css', PAGE)).toBe(true);
     expect(isAllowed('http://localhost:4000/a.css', 'http://localhost:3000')).toBe(true);
   });
@@ -18,7 +18,7 @@ describe('isAllowed', () => {
     'http://cdn.example.net/a.css',
     'file:///etc/passwd',
     'chrome-extension://abc/a.css',
-  ])('impede que um site público busque %s', (url) => {
+  ])('prevents a public site from fetching %s', (url) => {
     expect(isAllowed(url, PAGE)).toBe(false);
   });
 });
@@ -38,7 +38,7 @@ describe('fetchResource', () => {
   const request = (responseType: 'text' | 'data-url') =>
     ({ type: 'skuro:fetch', url: 'https://cdn.example.net/a', responseType }) as const;
 
-  it('busca CSS sem enviar cookies', async () => {
+  it('fetches CSS without sending cookies', async () => {
     const fetch = stubResponse('text/css; charset=utf-8');
     await expect(fetchResource(request('text'), PAGE)).resolves.toBe('abc');
     expect(fetch).toHaveBeenCalledWith(
@@ -47,17 +47,17 @@ describe('fetchResource', () => {
     );
   });
 
-  it('converte imagens em data URL', async () => {
+  it('converts images to data URLs', async () => {
     stubResponse('image/png');
     await expect(fetchResource(request('data-url'), PAGE)).resolves.toBe(
       'data:image/png;base64,YWJj',
     );
   });
 
-  it('recusa outros tipos e redirecionamentos para a rede local', async () => {
+  it('rejects other types and redirects to the local network', async () => {
     stubResponse('application/json');
-    await expect(fetchResource(request('text'), PAGE)).rejects.toThrow('Tipo inesperado');
+    await expect(fetchResource(request('text'), PAGE)).rejects.toThrow('Unexpected type');
     stubResponse('text/css', 'https://10.0.0.1/a.css');
-    await expect(fetchResource(request('text'), PAGE)).rejects.toThrow('Redirecionamento');
+    await expect(fetchResource(request('text'), PAGE)).rejects.toThrow('Redirect');
   });
 });

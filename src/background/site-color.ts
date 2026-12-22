@@ -11,14 +11,14 @@ async function getImageSeed(blob: Blob): Promise<Seed | null> {
   return seedFromPixels(context.getImageData(0, 0, ICON_SIZE, ICON_SIZE).data);
 }
 
-/** Cor do ícone declarado pela página, disponível antes de ela terminar de carregar. */
+/** Color of the icon declared by the page, available before it finishes loading. */
 export async function getDeclaredIconSeed(url: string, pageOrigin: string): Promise<Seed | null> {
   return getImageSeed(await fetchImage(url, pageOrigin));
 }
 
 /**
- * Cor do ícone guardado pelo Chrome após o carregamento. Cobre os casos que não podemos decodificar
- * aqui, como SVG.
+ * Color of the icon Chrome stored after the page loaded. Covers formats we cannot decode here,
+ * such as SVG.
  */
 export async function getCachedIconSeed(pageUrl: string): Promise<Seed | null> {
   const url = new URL(chrome.runtime.getURL('/_favicon/'));

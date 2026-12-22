@@ -29,10 +29,10 @@ IGNORE INLINE STYLE
 .swatch
 `;
 
-describe('correções por site', () => {
+describe('site fixes', () => {
   const stored = toStorage(indexEntries([...parseFixes(CONFIG), ...parseDarkSites('dark.dev\n')]));
 
-  it('combina as correções genéricas com as do site', () => {
+  it('merges generic fixes with those of the site', () => {
     expect(resolveFixes('https://example.org/x', stored)).toEqual({
       isDarkSite: false,
       fixes: {
@@ -45,15 +45,15 @@ describe('correções por site', () => {
     });
   });
 
-  it('usa só as genéricas nos demais sites', () => {
+  it('uses only the generic ones elsewhere', () => {
     expect(resolveFixes('https://other.net/', stored).fixes.css).toBe('a { color: red }');
   });
 
-  it('reconhece sites já escuros', () => {
+  it('recognizes sites that are already dark', () => {
     expect(resolveFixes('https://dark.dev/', stored).isDarkSite).toBe(true);
   });
 
-  it('lê os arquivos reais do Dark Reader', () => {
+  it('parses the actual Dark Reader files', () => {
     const read = (name: string) => readFileSync(`vendor/darkreader/${name}`, 'utf8');
     const fixes = parseFixes(read('dynamic-theme-fixes.config'));
     expect(fixes.length).toBeGreaterThan(1000);

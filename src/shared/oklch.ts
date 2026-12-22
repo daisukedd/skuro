@@ -1,15 +1,15 @@
-/** Cor em OKLCH, em que mudar a luminosidade não altera o matiz percebido. */
+/** Color in OKLCH, where changing the lightness does not shift the perceived hue. */
 export interface Oklch {
   l: number;
   c: number;
-  /** Matiz em radianos. */
+  /** Hue in radians. */
   h: number;
 }
 
 const toLinear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const toGamma = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
 
-/** Canais sRGB de 0 a 255. */
+/** sRGB channels from 0 to 255. */
 export function rgbToOklch(red: number, green: number, blue: number): Oklch {
   const r = toLinear(red / 255);
   const g = toLinear(green / 255);
@@ -39,7 +39,7 @@ function toRgb({ l: lightness, c, h }: Oklch): number[] {
   ];
 }
 
-/** Converte para hexadecimal, reduzindo o croma até a cor caber em sRGB. */
+/** Converts to hexadecimal, reducing chroma until the color fits in sRGB. */
 export function oklchToHex(color: Oklch): string {
   let { c } = color;
   let rgb = toRgb(color);

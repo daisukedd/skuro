@@ -16,4 +16,4 @@ for (const entry of readdirSync(dist, { recursive: true, withFileTypes: true }))
 const output = join(root, 'releases', `${name}-${version}.zip`);
 mkdirSync(join(root, 'releases'), { recursive: true });
 writeFileSync(output, zipSync(files));
-console.log(`Pacote criado: ${relative(root, output)}`);
+console.log(`Package created: ${relative(root, output)}`);

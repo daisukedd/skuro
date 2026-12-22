@@ -11,11 +11,12 @@ const CONTENT_SCRIPTS = { page: 'src/page/index.ts', content: 'src/content/index
 const FIXES = 'vendor/darkreader/dynamic-theme-fixes.config';
 const DARK_SITES = 'vendor/darkreader/dark-sites.config';
 const LICENSES = {
+  'LICENSE.txt': 'LICENSE',
   'LICENSE-darkreader.txt': 'vendor/darkreader/LICENSE',
   'LICENSE-geist.txt': 'node_modules/@fontsource-variable/geist/LICENSE',
 };
 
-/** Content scripts não aceitam ES modules, então cada um vira um arquivo IIFE independente. */
+/** Content scripts cannot be ES modules, so each one is bundled into its own IIFE file. */
 async function bundleScript(entry: string, development: boolean) {
   const result = (await build({
     configFile: false,

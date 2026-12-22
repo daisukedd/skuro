@@ -4,7 +4,7 @@ import { chromium } from '@playwright/test';
 
 const root = join(import.meta.dirname, '..');
 
-// Em tamanhos pequenos, usa um desenho simplificado. A Chrome Web Store pede 16px de margem no 128.
+// Small sizes use a simplified drawing. The Chrome Web Store asks for a 16px margin at 128.
 const ICONS = [
   { size: 16, source: 'icon-small.svg', margin: 0 },
   { size: 32, source: 'icon-small.svg', margin: 0 },

@@ -7,7 +7,7 @@ import { t } from './i18n.ts';
 import './popup.css';
 
 const root = document.getElementById('root');
-if (!root) throw new Error('Elemento ausente: #root');
+if (!root) throw new Error('Missing element: #root');
 
 document.documentElement.lang = t('lang');
 

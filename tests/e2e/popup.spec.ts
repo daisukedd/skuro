@@ -4,21 +4,21 @@ const LANGUAGES = {
   en: { lang: 'en', mode: 'Mode' },
   pt_BR: { lang: 'pt-BR', mode: 'Modo' },
   es: { lang: 'es', mode: 'Modo' },
-  // Sem tradução: usa o inglês.
+  // No translation: falls back to English.
   ja: { lang: 'en', mode: 'Mode' },
 };
 
 for (const [uiLanguage, { lang, mode }] of Object.entries(LANGUAGES)) {
-  test.describe(`navegador em ${uiLanguage}`, () => {
+  test.describe(`browser in ${uiLanguage}`, () => {
     test.use({ uiLanguage });
 
-    test('traduz o popup e respeita o tamanho máximo do Chrome', async ({
+    test("translates the popup and fits Chrome's maximum size", async ({
       page,
       host,
       openPopup,
     }) => {
-      const url = new URL(await host({ '/': { body: '<h1>Página</h1>' } }));
-      url.hostname = `${'subdominio-muito-longo'.repeat(2)}.localhost`;
+      const url = new URL(await host({ '/': { body: '<h1>Page</h1>' } }));
+      url.hostname = `${'very-long-subdomain'.repeat(2)}.localhost`;
       await page.goto(url.href);
       const popup = await openPopup();
       await expect(popup.locator('html')).toHaveAttribute('lang', lang);
@@ -35,7 +35,7 @@ for (const [uiLanguage, { lang, mode }] of Object.entries(LANGUAGES)) {
           });
         expect(spill).toBe(0);
       }
-      // Seção recolhida: com ela aberta, o popup tem o maior tamanho possível.
+      // With this section open, the popup is as tall as it gets.
       await popup.locator('[data-slot=collapsible-trigger]').click();
       await popup.getByRole('slider').first().press('Home');
 
@@ -44,7 +44,7 @@ for (const [uiLanguage, { lang, mode }] of Object.entries(LANGUAGES)) {
         document.body.offsetWidth,
       ]);
       expect(width).toEqual([320, 320]);
-      // O nome do site pode ser cortado com reticências; os demais textos, não.
+      // The site name may be truncated with an ellipsis; other text may not.
       const clipped = await popup.locator('main *:not([title])').evaluateAll((els) =>
         els
           .filter((el) => el.childElementCount === 0 && getComputedStyle(el).display !== 'inline')
@@ -52,7 +52,7 @@ for (const [uiLanguage, { lang, mode }] of Object.entries(LANGUAGES)) {
           .map((el) => el.outerHTML),
       );
       expect(clipped).toEqual([]);
-      // Todo o texto usa a fonte da extensão, e não a que o Chrome impõe.
+      // All text uses the extension's font, not the one Chrome imposes.
       const fonts = await popup
         .locator('main *')
         .evaluateAll((els) => [...new Set(els.map((el) => getComputedStyle(el).fontFamily))]);
@@ -64,14 +64,14 @@ for (const [uiLanguage, { lang, mode }] of Object.entries(LANGUAGES)) {
   });
 }
 
-test('mostra o atalho registrado no Chrome', async ({ openPopup }) => {
+test('shows the shortcut registered in Chrome', async ({ openPopup }) => {
   const popup = await openPopup();
-  await popup.getByRole('button', { name: 'Ajustes' }).click();
+  await popup.getByRole('button', { name: 'Adjustments' }).click();
   await expect(popup.locator('kbd')).toHaveText('Alt+Shift+K');
 });
 
-test('abre mesmo com a página travada', async ({ page, host, openPopup }) => {
-  await page.goto(await host({ '/': { body: '<h1>Página</h1>' } }));
+test('opens even if the page is frozen', async ({ page, host, openPopup }) => {
+  await page.goto(await host({ '/': { body: '<h1>Page</h1>' } }));
   await page.evaluate(() => {
     setTimeout(() => {
       const end = Date.now() + 4000;
@@ -80,5 +80,5 @@ test('abre mesmo com a página travada', async ({ page, host, openPopup }) => {
   });
   const popup = await openPopup();
   await expect(popup.getByText('127.0.0.1')).toBeVisible({ timeout: 2000 });
-  await expect(popup.getByRole('status')).toHaveText('Modo escuro ligado', { timeout: 8000 });
+  await expect(popup.getByRole('status')).toHaveText('Dark mode on', { timeout: 8000 });
 });

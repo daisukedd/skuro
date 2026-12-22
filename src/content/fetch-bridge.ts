@@ -6,7 +6,7 @@ const SETTLE_TIMEOUT = 1000;
 
 let pending = 0;
 
-/** Aguarda as buscas em andamento, com um limite para o caso de uma delas travar. */
+/** Waits for ongoing fetches, with a limit in case one of them hangs. */
 export async function whenFetchesSettle(): Promise<void> {
   const deadline = Date.now() + SETTLE_TIMEOUT;
   do {
@@ -20,7 +20,7 @@ interface EngineWindow {
   };
 }
 
-// Ponto de extensão do motor para buscar recursos de outra origem.
+// The engine's extension point for fetching cross-origin resources.
 (window as unknown as EngineWindow).DarkReader = {
   Plugins: {
     async fetch({ url, responseType }) {

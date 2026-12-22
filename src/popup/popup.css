@@ -3,7 +3,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Identidade fixa da extensão: só cinzas. Não muda com o tema aplicado aos sites. */
+/* Fixed identity, grays only. It does not follow the theme applied to websites. */
 :root {
   color-scheme: dark;
   --radius: 0.5rem;
@@ -56,7 +56,7 @@
     @apply w-80 bg-background text-foreground antialiased;
   }
 
-  /* O Chrome define a fonte do body em páginas de extensões, por isso ela é aplicada aqui. */
+  /* Chrome sets the body font on extension pages, so ours is applied here. */
   #root {
     @apply font-sans text-[13px];
   }

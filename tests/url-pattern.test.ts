@@ -13,7 +13,7 @@ describe('matchesPattern', () => {
     ['https://example.com/', '^example.com$'],
     ['http://localhost:3000/', 'localhost:3000'],
     ['https://foo12.net/', '/foo\\d+\\.net/'],
-  ])('%s casa com %s', (url, pattern) => {
+  ])('%s matches %s', (url, pattern) => {
     expect(matchesPattern(url, pattern)).toBe(true);
   });
 
@@ -25,12 +25,12 @@ describe('matchesPattern', () => {
     ['https://example.com/a', '^example.com$'],
     ['http://example.com/', 'https://example.com'],
     ['http://localhost:4000/', 'localhost:3000'],
-  ])('%s não casa com %s', (url, pattern) => {
+  ])('%s does not match %s', (url, pattern) => {
     expect(matchesPattern(url, pattern)).toBe(false);
   });
 });
 
-it('a chave de índice de um padrão está entre as chaves da URL correspondente', () => {
+it('the index key of a pattern is among the keys of a matching URL', () => {
   expect(patternBucket('mail.google.*')).toBe('google');
   expect(patternBucket('*')).toBe('*');
   expect(patternBucket('/regex/')).toBe('*');

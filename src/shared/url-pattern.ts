@@ -1,6 +1,6 @@
 /**
- * Padrões de URL no formato usado pelas listas do Dark Reader:
- * `google.com`, `*.google.com`, `mail.google.*`, `site.com/path`, `^exato.com$` e `/regex/`.
+ * URL patterns in the format used by the Dark Reader lists:
+ * `google.com`, `*.google.com`, `mail.google.*`, `site.com/path`, `^exact.com$` and `/regex/`.
  */
 
 function isRegExp(pattern: string): boolean {
@@ -44,7 +44,7 @@ export function matchesPattern(href: string, pattern: string): boolean {
   if (p.port !== undefined && p.port !== '*' && p.port !== url.port) return false;
   if (p.protocol && p.protocol !== url.protocol) return false;
 
-  // Subdomínios só são aceitos com curinga explícito; `www` é equivalente à raiz.
+  // Subdomains only match with an explicit wildcard; `www` is equivalent to the root.
   const extra = host.length - p.host.length;
   if (p.host.length >= 2 && p.host.at(-1) !== '*') {
     if (extra > 1 || (extra === 1 && host.at(-1) !== 'www')) return false;
@@ -53,8 +53,8 @@ export function matchesPattern(href: string, pattern: string): boolean {
 }
 
 /**
- * Chave de índice de um padrão: seu maior rótulo literal de host. Toda URL que casa com o
- * padrão contém esse rótulo, então basta buscar os rótulos da própria URL.
+ * Index key of a pattern: its longest literal host label. Every URL that matches the pattern
+ * contains that label, so looking up the URL's own labels is enough.
  */
 export function patternBucket(pattern: string): string {
   if (isRegExp(pattern)) return '*';

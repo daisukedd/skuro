@@ -1,7 +1,7 @@
 import type { Request } from '../shared/messages.ts';
 
-// Capturada antes de o motor ser carregado, pois ele substitui `chrome.runtime.sendMessage` por
-// uma versão que descarta a resposta. Por isso `fetch-bridge` é o primeiro import do script.
+// Captured before the engine loads, because it replaces `chrome.runtime.sendMessage` with a
+// version that drops the response. That is why `fetch-bridge` is the script's first import.
 const nativeSendMessage = chrome.runtime.sendMessage.bind(chrome.runtime);
 
 export async function sendMessage<Response>(message: Request): Promise<Response> {

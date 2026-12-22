@@ -1,13 +1,13 @@
 import type { PaperTone } from '../shared/themes.ts';
 
 /**
- * Estilos do modo Paper, além das cores do tema. O filtro fica no `<html>` porque, só nele, não
- * altera o posicionamento de elementos fixos; assim alcança também imagens, vídeos e iframes.
+ * Paper styles, on top of the theme colors. The filter is set on `<html>` because only there it
+ * does not affect fixed positioning; this way it also reaches images, videos and iframes.
  */
 export function getPaperCSS(tone: PaperTone): string {
   return `
     html { filter: grayscale(1) !important; }
-    /* Sem cor, o sublinhado é o que distingue um link do texto. */
+    /* Without color, the underline is what tells a link from regular text. */
     :is(p, li, dd, blockquote, td) a[href]:not(:has(img, svg)) {
       text-decoration: underline !important;
       text-underline-offset: 0.15em;
@@ -18,14 +18,14 @@ export function getPaperCSS(tone: PaperTone): string {
 
 let style: HTMLStyleElement | undefined;
 
-/** Aplica o Paper sem o motor, em páginas que já são escuras e mantêm suas próprias cores. */
+/** Applies Paper without the engine, on pages that are already dark and keep their own colors. */
 export function setStandalonePaper(css: string | null): void {
   if (css === null) {
     style?.remove();
     return;
   }
   style ??= document.createElement('style');
-  // A classe faz o motor e o detector de páginas escuras ignorarem este estilo.
+  // This class makes the engine and the dark page detector ignore the style.
   style.className = 'darkreader';
   style.media = 'screen';
   if (style.textContent !== css) style.textContent = css;

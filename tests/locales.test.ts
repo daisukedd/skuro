@@ -8,10 +8,10 @@ const read = (locale: string) =>
   JSON.parse(readFileSync(`${DIR}/${locale}/messages.json`, 'utf8')) as Messages;
 const reference = read('en');
 
-describe.each(readdirSync(DIR))('tradução %s', (locale) => {
+describe.each(readdirSync(DIR))('locale %s', (locale) => {
   const messages = read(locale);
 
-  it('tem as mesmas mensagens e substituições do inglês', () => {
+  it('has the same messages and substitutions as English', () => {
     expect(Object.keys(messages)).toEqual(Object.keys(reference));
     for (const [key, { message }] of Object.entries(messages)) {
       expect(message, key).not.toBe('');
@@ -19,7 +19,7 @@ describe.each(readdirSync(DIR))('tradução %s', (locale) => {
     }
   });
 
-  it('respeita o limite de descrição da Chrome Web Store', () => {
+  it('respects the Chrome Web Store description limit', () => {
     expect(messages['extDescription']?.message.length).toBeLessThanOrEqual(132);
   });
 });

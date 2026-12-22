@@ -15,7 +15,7 @@ import { DEFAULT_LOOK, type Look } from '../../shared/settings.ts';
 import { openShortcutSettings } from '../chrome-api.ts';
 import { t } from '../i18n.ts';
 
-/** Sépia e cinza ficam por último: não têm efeito no Paper, que os oculta. */
+/** Sepia and grayscale come last: they have no effect on Paper, which hides them. */
 const SLIDERS = [
   { id: 'brightness', min: 50, max: 150 },
   { id: 'contrast', min: 50, max: 150 },

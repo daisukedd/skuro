@@ -1,13 +1,13 @@
 import { injectProxy } from 'virtual:darkreader-proxy';
 
 /**
- * Roda no contexto da própria página para avisar o motor sobre estilos criados por JavaScript
- * (CSS-in-JS, Shadow DOM). Só altera a página quando o tema é ativado, e o motor desfaz tudo ao
- * ser desativado.
+ * Runs in the page's own context to tell the engine about styles created by JavaScript
+ * (CSS-in-JS, Shadow DOM). It only changes the page while the theme is on, and the engine undoes
+ * everything when it is turned off.
  */
 const REPLACED = '__skuro__replaced';
 
-// Após uma atualização da extensão, substitui a instância anterior.
+// After an extension update, replaces the previous instance.
 document.dispatchEvent(new CustomEvent(REPLACED));
 
 const controller = new AbortController();

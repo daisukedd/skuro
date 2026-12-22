@@ -6,15 +6,15 @@ export interface ThemeColors {
 }
 
 /**
- * - `aura`: cores geradas a partir da marca de cada site.
- * - `paper`: página inteira em tons de cinza, para leitura.
- * - `tone`: um dos tons fixos.
+ * - `aura`: colors generated from each site's brand.
+ * - `paper`: the whole page in shades of gray, for reading.
+ * - `tone`: one of the fixed tones.
  */
 export type ThemeMode = 'aura' | 'paper' | 'tone';
 
 export const THEME_MODES: readonly ThemeMode[] = ['aura', 'paper', 'tone'];
 
-/** `accent` só identifica o tom no seletor, já que os fundos são todos parecidos. */
+/** `accent` only identifies the tone in the picker, since the backgrounds all look alike. */
 export const TONES = {
   neutral: { background: '#181a1b', text: '#e8e6e3', accent: '#8f8f8f' },
   black: { background: '#000000', text: '#e4e4e7', accent: '#ededed' },
@@ -30,7 +30,7 @@ export type ToneId = keyof typeof TONES;
 
 export const TONE_IDS = Object.keys(TONES) as ToneId[];
 
-/** Sem preto nem branco puros, para não ofuscar. */
+/** No pure black or white, to avoid glare. */
 export const PAPERS = {
   dark: { background: '#1c1c1c', text: '#cecece' },
   light: { background: '#d6d6d6', text: '#232323' },
@@ -44,7 +44,7 @@ export interface ThemeChoice {
   paperTone: PaperTone;
 }
 
-/** Sem uma cor marcante no site, a Aura usa o tom neutro. */
+/** On sites without a distinctive color, Aura uses the neutral tone. */
 export function getThemeColors(
   { theme, tone, paperTone }: ThemeChoice,
   seed: Seed | null,

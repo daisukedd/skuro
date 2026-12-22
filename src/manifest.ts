@@ -7,7 +7,7 @@ const MATCHES = {
   match_origin_as_fallback: true,
 } as const;
 
-/** Gera o manifest.json; a versão vem sempre do package.json. */
+/** Builds manifest.json; the version always comes from package.json. */
 export function createManifest(version: string) {
   return {
     manifest_version: 3,
@@ -34,10 +34,10 @@ export function createManifest(version: string) {
       { ...MATCHES, matches: [...MATCHES.matches], js: ['page.js'], world: 'MAIN' },
       { ...MATCHES, matches: [...MATCHES.matches], js: ['content.js'] },
     ],
-    // storage: preferências; scripting: aplicar o tema às abas abertas na instalação;
-    // favicon: descobrir a cor da marca de cada site.
+    // storage: preferences; scripting: apply the theme to open tabs on install;
+    // favicon: find out the brand color of each site.
     permissions: ['storage', 'scripting', 'favicon'],
-    // Necessário para ler folhas de estilo hospedadas em outros domínios (CDNs).
+    // Needed to read style sheets hosted on other domains (CDNs).
     host_permissions: ['<all_urls>'],
     commands: {
       toggle: {

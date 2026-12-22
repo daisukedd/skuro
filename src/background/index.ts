@@ -14,9 +14,9 @@ async function installFixes(): Promise<void> {
   await chrome.storage.local.remove(stored.filter((key) => isFixesKey(key) && !(key in items)));
 }
 
-/** Aplica o tema às abas já abertas, sem exigir que o usuário as recarregue. */
+/** Applies the theme to tabs that are already open, so users do not have to reload them. */
 async function injectIntoOpenTabs(): Promise<void> {
-  // Os tipos do Chrome ainda não incluem `world`.
+  // Chrome's types do not include `world` yet.
   const scripts = (chrome.runtime.getManifest().content_scripts ?? []) as {
     js?: string[];
     world?: 'MAIN' | 'ISOLATED';
@@ -41,7 +41,7 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
   if (reason !== 'install' && reason !== 'update') return;
   void installFixes()
     .catch((error: unknown) => {
-      console.error('Falha ao instalar as correções por site', error);
+      console.error('Failed to install the site fixes', error);
     })
     .then(injectIntoOpenTabs);
 });
@@ -71,7 +71,7 @@ async function handle(request: Request, sender: chrome.runtime.MessageSender): P
       }
       return sender.tab?.url ? getCachedIconSeed(sender.tab.url).catch(() => null) : null;
     case 'skuro:seed':
-      // Falha apenas se a aba já tiver sido fechada.
+      // Only fails if the tab was closed in the meantime.
       return sender.tab?.id === undefined
         ? null
         : chrome.tabs.sendMessage(sender.tab.id, request).catch(() => null);

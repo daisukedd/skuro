@@ -8,36 +8,36 @@ const ENGINE = fileURLToPath(import.meta.resolve('darkreader/darkreader.mjs'));
 function matchOnce(source: string, pattern: RegExp): string {
   const [match, ...others] = source.matchAll(new RegExp(pattern, 'gm'));
   if (!match || others.length > 0) {
-    throw new Error(`O pacote darkreader mudou; revise build/engine.ts (${String(pattern)})`);
+    throw new Error(`The darkreader package changed; review build/engine.ts (${String(pattern)})`);
   }
   return match[0];
 }
 
 const PATCHES: { pattern: RegExp; replacement: string }[] = [
-  // O motor injeta parte do código em um `<script>` inline, que a CSP de muitos sites bloqueia.
-  // Essa função é extraída para o nosso script de página (abaixo) e acionada por um evento.
+  // The engine injects part of its code in an inline `<script>`, which many sites block with CSP.
+  // That function is extracted into our own page script (see below) and triggered by an event.
   {
     pattern: /^ *const proxyScript = createOrUpdateScript\([\s\S]*?^ *proxyScript\.remove\(\);$/,
     replacement: `document.dispatchEvent(new CustomEvent('__skuro__injectProxy'));`,
   },
-  // `btoa` lança exceção com caracteres fora do Latin-1, o que interrompia o tema em páginas com
-  // esses caracteres em um SVG.
+  // `btoa` throws on characters outside Latin-1, which interrupted the theme on pages that have
+  // them inside an SVG.
   {
     pattern: /btoa\(svgString\)/,
     replacement: 'btoa(unescape(encodeURIComponent(svgString)))',
   },
-  // SVGs que não podem ser analisados ficam como estão, sem gerar um erro não tratado.
+  // SVGs that cannot be analyzed are left as they are, without an unhandled rejection.
   {
     pattern: /(?<=svg\.removeAttribute\("data-darkreader-inline-invert"\);\s*\}\s*\}\));/,
     replacement: '.catch(() => {});',
   },
-  // Um elemento personalizado pode ser definido depois de o motor ter sido reiniciado.
+  // A custom element may be defined after the engine was restarted.
   {
     pattern: /elementsDefinitionCallback\(Array\.from\(elements\)\)/,
     replacement: 'elementsDefinitionCallback(Array.from(elements ?? []))',
   },
-  // Sem cor, só a luminosidade distingue o texto do fundo. O motor a ajusta antes de remover a cor,
-  // o que deixava textos vermelhos e azuis escuros demais; com 100% de cinza, a ordem é invertida.
+  // Without color, only lightness separates text from background. The engine adjusts it before
+  // removing the color, leaving reds and blues too dark; at 100% grayscale the order is reversed.
   {
     pattern: /const hsl = rgbToHSL\(rgb\);(?=\s*const pole = poleColor)/,
     replacement: `
@@ -47,8 +47,8 @@ const PATCHES: { pattern: RegExp; replacement: string }[] = [
     }
     const hsl = rgbToHSL(rgb);`,
   },
-  // No Paper claro, escurece textos de tom médio, que sumiriam no fundo cinza. Textos claros ficam
-  // como estão, pois são usados sobre fundos escuros.
+  // On light Paper, darken mid-tone text that would fade into the gray background. Light text is
+  // kept, since it is used on dark backgrounds.
   {
     pattern: /(?<=function _modifyForegroundColor\(rgb, theme\) \{\s*if \(theme\.mode === 0\) \{)/,
     replacement: `
@@ -57,8 +57,8 @@ const PATCHES: { pattern: RegExp; replacement: string }[] = [
         rgb = {...rgb, r: 60, g: 60, b: 60};
       }`,
   },
-  // Ao ser encerrado, o motor esquecia de descartar as versões escuras das folhas adotadas e as
-  // reutilizava com as cores do tema anterior.
+  // On shutdown, the engine forgot to discard the dark versions of adopted style sheets and
+  // reused them with the colors of the previous theme.
   {
     pattern: /(?<=cleaners\.splice\(0\);\s*)cancelAsyncOperations = true;(?=\s*clear\(\);)/,
     replacement:
@@ -66,7 +66,7 @@ const PATCHES: { pattern: RegExp; replacement: string }[] = [
   },
 ];
 
-/** Adapta o pacote darkreader, feito para ser embutido em sites, ao uso em uma extensão. */
+/** Adapts the darkreader package, made to be embedded in websites, to run in an extension. */
 export function darkreaderEngine(): Plugin {
   return {
     name: 'darkreader-engine',

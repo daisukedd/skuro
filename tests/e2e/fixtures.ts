@@ -14,7 +14,7 @@ const DIST = fileURLToPath(new URL('../../dist', import.meta.url));
 
 interface Resource {
   body: string | Buffer;
-  /** Nunca responde, como um anúncio travado. */
+  /** Never responds, like a stuck ad. */
   hang?: boolean;
   type?: string;
   csp?: string;
@@ -44,7 +44,7 @@ async function serve(resources: Record<string, Resource>) {
 }
 
 interface Options {
-  /** Idioma da interface do Chrome. */
+  /** Language of the Chrome UI. */
   uiLanguage: string;
 }
 
@@ -52,15 +52,15 @@ interface Fixtures {
   context: BrowserContext;
   worker: Worker;
   extensionUrl: string;
-  /** Publica uma página em um servidor local e retorna sua URL. */
+  /** Serves a page from a local server and returns its URL. */
   host: (resources: Record<string, Resource>) => Promise<string>;
   configure: (settings: Partial<Settings>) => Promise<void>;
-  /** Abre o popup em uma aba, apontado para a página de teste. */
+  /** Opens the popup in a tab, pointed at the test page. */
   openPopup: () => Promise<Page>;
 }
 
 export const test = base.extend<Options & Fixtures>({
-  uiLanguage: ['pt_BR', { option: true }],
+  uiLanguage: ['en', { option: true }],
   context: async ({ uiLanguage }, use) => {
     const context = await chromium.launchPersistentContext('', {
       channel: 'chromium',
@@ -74,7 +74,7 @@ export const test = base.extend<Options & Fixtures>({
   worker: [
     async ({ context }, use) => {
       const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
-      // A instalação termina quando as correções por site estão no storage.
+      // Installation is done once the site fixes are in storage.
       await worker.evaluate(async () => {
         while (!(await chrome.storage.local.get('fixes:*'))['fixes:*']) {
           await new Promise((resolve) => setTimeout(resolve, 50));

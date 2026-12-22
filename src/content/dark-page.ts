@@ -8,13 +8,13 @@ function parentOf(element: Element): Element | null {
   return element.assignedSlot ?? element.parentElement;
 }
 
-/** `null` quando não há cor sólida: elemento transparente. */
+/** `null` when there is no solid color, i.e. the element is transparent. */
 function backgroundIsDark(element: Element): boolean | null {
   const color = parseColor(getComputedStyle(element).backgroundColor);
   return color.a >= OPAQUE ? isDarkColor(color) : null;
 }
 
-/** Cor da tela atrás do `<html>`, definida pelo color-scheme da página. */
+/** Color of the canvas behind `<html>`, defined by the page's color-scheme. */
 function canvasIsDark(): boolean {
   const scheme = getComputedStyle(document.documentElement).colorScheme;
   if (!scheme.includes('dark')) return false;
@@ -33,8 +33,8 @@ function measure(): boolean {
     backgroundIsDark(root) ??
     canvasIsDark();
 
-  // Uma seção escura (um banner, por exemplo) não torna a página escura: é preciso que o fundo
-  // da página inteira e a maior parte da área visível sejam escuros.
+  // A dark section (a banner, for example) does not make a page dark: both the background of the
+  // whole page and most of the visible area must be dark.
   let pageBackground = base;
   let dark = 0;
   let light = 0;
@@ -77,8 +77,8 @@ function engineSheets(): CSSStyleSheet[] {
 }
 
 /**
- * Verifica se a página, sem o nosso tema, já é escura. O tema é suspenso e restaurado de forma
- * síncrona, então nada é pintado; as transições são desligadas para não falsear as cores.
+ * Checks whether the page is already dark without our theme. The theme is suspended and restored
+ * synchronously, so nothing is painted; transitions are disabled so they do not skew the colors.
  */
 export function isPageDark(): boolean {
   const noTransitions = document.createElement('style');
@@ -92,7 +92,7 @@ export function isPageDark(): boolean {
     return measure();
   } finally {
     for (const sheet of sheets) sheet.disabled = false;
-    // Força o recálculo com as cores finais antes de religar as transições.
+    // Forces a style recalculation with the final colors before re-enabling transitions.
     void getComputedStyle(document.documentElement).backgroundColor;
     noTransitions.remove();
   }

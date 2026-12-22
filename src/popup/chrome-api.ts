@@ -5,7 +5,7 @@ export async function getActiveTab(): Promise<chrome.tabs.Tab | undefined> {
   return tab;
 }
 
-/** `null` em páginas onde extensões não rodam, como chrome:// e a Web Store. */
+/** `null` on pages where extensions cannot run, such as chrome:// and the Web Store. */
 export async function getStatus(tab: chrome.tabs.Tab | undefined): Promise<StatusResponse | null> {
   if (tab?.id === undefined) return null;
   const request: StatusRequest = { type: 'skuro:status' };
@@ -19,7 +19,7 @@ export async function getStatus(tab: chrome.tabs.Tab | undefined): Promise<Statu
   }
 }
 
-/** Atalho em uso, que o usuário pode ter alterado ou removido no Chrome. */
+/** Shortcut in use, which the user may have changed or removed in Chrome. */
 export async function getToggleShortcut(): Promise<string> {
   const commands = await chrome.commands.getAll();
   return commands.find(({ name }) => name === 'toggle')?.shortcut ?? '';

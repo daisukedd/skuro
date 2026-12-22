@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 
 const WHITE = 'rgb(255, 255, 255)';
-const CONTENT = '<h1>Título</h1><p>Texto</p>'.repeat(30);
+const CONTENT = '<h1>Title</h1><p>Text</p>'.repeat(30);
 
 function page(styles: string, body = CONTENT, head = '') {
   return `<!doctype html><html><head><style>${styles}</style>${head}</head><body>${body}</body></html>`;
@@ -19,7 +19,7 @@ async function style(page: Page, selector: string, property: string): Promise<st
 
 async function rgb(page: Page, selector: string, property: string): Promise<number[]> {
   const value = await style(page, selector, property);
-  // Transparente não conta como escuro.
+  // Transparent does not count as dark.
   if (value === 'rgba(0, 0, 0, 0)') return [255, 255, 255];
   return (value.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
 }
@@ -33,17 +33,13 @@ async function expectDark(page: Page, selector: string) {
   await expect.poll(() => lightness(page, selector, 'background-color')).toBeLessThan(0.3);
 }
 
-test('escurece o fundo e clareia o texto', async ({ page: tab, host }) => {
+test('darkens the background and lightens the text', async ({ page: tab, host }) => {
   await tab.goto(await host({ '/': { body: page(LIGHT) } }));
   await expectDark(tab, 'body');
   expect(await lightness(tab, 'p', 'color')).toBeGreaterThan(0.7);
 });
 
-test('preserva layout, imagens e o matiz das cores de destaque', async ({
-  page: tab,
-  host,
-  configure,
-}) => {
+test('preserves layout, images and accent hues', async ({ page: tab, host, configure }) => {
   const url = await host({
     '/': {
       body: page(
@@ -72,7 +68,7 @@ test('preserva layout, imagens e o matiz das cores de destaque', async ({
   expect(g).toBeGreaterThan(r);
 });
 
-test('funciona com CSP rígida, CSS de outra origem, variáveis e CSS-in-JS', async ({
+test('works with strict CSP, cross-origin CSS, variables and CSS-in-JS', async ({
   page: tab,
   host,
 }) => {
@@ -104,11 +100,11 @@ test('funciona com CSP rígida, CSS de outra origem, variáveis e CSS-in-JS', as
   await tab.goto(url);
   await expectDark(tab, '.card');
   await expectDark(tab, '.late');
-  // Os estilos da extensão ficam invisíveis para os scripts da página.
+  // The extension's styles are invisible to page scripts.
   expect(await tab.evaluate(() => (window as { sheetCount?: number }).sheetCount)).toBe(3);
 });
 
-test('alcança Shadow DOM com adoptedStyleSheets', async ({ page: tab, host }) => {
+test('reaches Shadow DOM with adoptedStyleSheets', async ({ page: tab, host }) => {
   await tab.goto(
     await host({
       '/': {
@@ -132,20 +128,24 @@ test('alcança Shadow DOM com adoptedStyleSheets', async ({ page: tab, host }) =
   await expectDark(tab, '.inner');
 });
 
-test('SVGs com acentos ou inválidos não interrompem o tema', async ({ page: tab, host }) => {
+test('non-Latin or invalid SVGs do not interrupt the theme', async ({ page: tab, host }) => {
   const errors: Error[] = [];
   tab.on('pageerror', (error) => errors.push(error));
   const logo = (content: string) =>
     `<a class="logo" href="/"><svg class="logo" width="90" height="30">${content}</svg></a>`;
   const body = `${logo('<text y="20" fill="#000">Ação → €</text>')}${logo('<use fill="#000" xlink:href="#x"></use>')}
-    <div class="after" style="background: #fff">Depois</div>${CONTENT}`;
+    <div class="after" style="background: #fff">After</div>${CONTENT}`;
   await tab.goto(await host({ '/': { body: page(LIGHT, body) } }));
   await expectDark(tab, '.after');
   await tab.waitForTimeout(500);
   expect(errors).toEqual([]);
 });
 
-test('troca de tema por completo, sem clarear a página', async ({ page: tab, host, configure }) => {
+test('switches themes completely, without a light flash', async ({
+  page: tab,
+  host,
+  configure,
+}) => {
   const errors: Error[] = [];
   tab.on('pageerror', (error) => errors.push(error));
   const cdn = await host({
@@ -156,8 +156,8 @@ test('troca de tema por completo, sem clarear a página', async ({ page: tab, ho
       body: page(
         `${LIGHT} .channels { background: rgb(var(--white)) }
          .inline-var { background: rgb(var(--paper)) }`,
-        `<div class="cdn">CDN</div><div class="channels">Canais</div><div class="adopted">Folha</div>
-         <div class="inline-var">Variável</div>
+        `<div class="cdn">CDN</div><div class="channels">Channels</div><div class="adopted">Sheet</div>
+         <div class="inline-var">Variable</div>
          <x-later></x-later>${CONTENT}
          <script>
            document.documentElement.style.setProperty('--paper', '255, 255, 255');
@@ -176,7 +176,7 @@ test('troca de tema por completo, sem clarear a página', async ({ page: tab, ho
   const colors = () => Promise.all(selectors.map((s) => style(tab, s, 'background-color')));
   await expect.poll(colors).toEqual(selectors.map(() => 'rgb(46, 52, 64)'));
 
-  // Registra a cor mais clara pintada em cada quadro durante a troca.
+  // Records the brightest color painted on each frame during the switch.
   await tab.evaluate((list) => {
     const state = window as unknown as { brightest: number };
     state.brightest = 0;
@@ -205,7 +205,7 @@ test('troca de tema por completo, sem clarear a página', async ({ page: tab, ho
   expect(errors).toEqual([]);
 });
 
-test('restaura as cores originais ao ser desligada', async ({ page: tab, host, configure }) => {
+test('restores the original colors when turned off', async ({ page: tab, host, configure }) => {
   await tab.goto(
     await host({ '/': { body: page(LIGHT, `<b style="color: #123456">b</b>${CONTENT}`) } }),
   );
@@ -216,22 +216,22 @@ test('restaura as cores originais ao ser desligada', async ({ page: tab, host, c
   await expect(tab.locator('.darkreader')).toHaveCount(0);
 });
 
-test.describe('páginas que já são escuras', () => {
+test.describe('pages that are already dark', () => {
   const DARK = 'rgb(20, 30, 60)';
   const cases = {
-    'fundo no body': [`body { background: ${DARK}; color: #eee }`, CONTENT],
-    'fundo em um contêiner': [
+    'background on body': [`body { background: ${DARK}; color: #eee }`, CONTENT],
+    'background on a container': [
       `body { margin: 0 } #app { min-height: 100vh; background: ${DARK}; color: #eee }`,
       `<div id="app">${CONTENT}</div>`,
     ],
-    'com transições': [
+    'with transitions': [
       `* { transition: all .5s } body { background: ${DARK}; color: #eee }`,
       CONTENT,
     ],
   } as const;
 
   for (const [name, [css, body]] of Object.entries(cases)) {
-    test(`mantém as cores: ${name}`, async ({ page: tab, host }) => {
+    test(`keeps the colors: ${name}`, async ({ page: tab, host }) => {
       await tab.goto(await host({ '/': { body: page(css, body) } }));
       await expect(tab.locator('html[data-darkreader-mode]')).toHaveCount(0);
       await tab.waitForTimeout(1000);
@@ -241,7 +241,7 @@ test.describe('páginas que já são escuras', () => {
     });
   }
 
-  test('escurece uma página clara com banner escuro', async ({ page: tab, host }) => {
+  test('darkens a light page with a dark banner', async ({ page: tab, host }) => {
     const css = `${LIGHT} body { margin: 0 } .hero { height: 100vh; background: #000 }
       .content { background: #fff }`;
     await tab.goto(
@@ -255,7 +255,7 @@ test.describe('páginas que já são escuras', () => {
     await expectDark(tab, '.content');
   });
 
-  test('acompanha o botão de tema do próprio site', async ({ page: tab, host }) => {
+  test("follows the site's own theme button", async ({ page: tab, host }) => {
     await tab.goto(
       await host({
         '/': {
@@ -277,12 +277,12 @@ test.describe('páginas que já são escuras', () => {
   });
 });
 
-test('ignora uma segunda injeção na mesma página', async ({ page: tab, host, worker }) => {
+test('ignores a second injection into the same page', async ({ page: tab, host, worker }) => {
   await tab.goto(
     await host({ '/': { body: page(`${LIGHT} html.dark body { background: #101830 }`) } }),
   );
   await expectDark(tab, 'body');
-  // Acontece com abas que estão carregando durante a instalação.
+  // Happens to tabs that are loading during installation.
   await worker.evaluate(async () => {
     const [tab] = await chrome.tabs.query({ url: 'http://127.0.0.1/*' });
     const target = { tabId: tab?.id ?? 0 };
@@ -300,30 +300,34 @@ test('ignora uma segunda injeção na mesma página', async ({ page: tab, host, 
   }
 });
 
-test('o popup controla o tema e guarda as preferências', async ({ page: tab, host, openPopup }) => {
+test('the popup controls the theme and stores preferences', async ({
+  page: tab,
+  host,
+  openPopup,
+}) => {
   await tab.goto(await host({ '/': { body: page(LIGHT) } }));
   await expectDark(tab, 'body');
   const background = () => style(tab, 'body', 'background-color');
 
   const popup = await openPopup();
   const popupBackground = await style(popup, 'body', 'background-color');
-  const site = popup.getByRole('switch', { name: 'Modo escuro em 127.0.0.1' });
+  const site = popup.getByRole('switch', { name: 'Dark mode on 127.0.0.1' });
   await site.click();
   await expect.poll(background).toBe(WHITE);
-  await expect(popup.getByRole('status')).toHaveText('Desligado neste site');
+  await expect(popup.getByRole('status')).toHaveText('Off for this site');
   await site.click();
   await expectDark(tab, 'body');
 
-  await popup.getByRole('tab', { name: 'Tom' }).click();
-  await popup.getByRole('radio', { name: 'Preto' }).click();
+  await popup.getByRole('tab', { name: 'Tone' }).click();
+  await popup.getByRole('radio', { name: 'Black' }).click();
   await expect.poll(background).toBe('rgb(0, 0, 0)');
   await popup.getByRole('radio', { name: 'Nord' }).click();
   await expect.poll(background).toBe('rgb(46, 52, 64)');
-  // A interface da extensão tem cores próprias, que não mudam com o tema.
+  // The extension's UI has its own colors, which do not follow the theme.
   expect(await style(popup, 'body', 'background-color')).toBe(popupBackground);
 
-  const adjustments = popup.getByRole('button', { name: 'Ajustes' });
-  const brightness = popup.getByRole('slider', { name: 'Brilho' });
+  const adjustments = popup.getByRole('button', { name: 'Adjustments' });
+  const brightness = popup.getByRole('slider', { name: 'Brightness' });
   await adjustments.click();
   await brightness.press('Home');
   await expect.poll(background).not.toBe('rgb(46, 52, 64)');
@@ -332,45 +336,49 @@ test('o popup controla o tema e guarda as preferências', async ({ page: tab, ho
   await expect(popup.getByRole('radio', { name: 'Nord' })).toBeChecked();
   await adjustments.click();
   await expect(brightness).toHaveAttribute('aria-valuenow', '50');
-  await popup.getByRole('button', { name: 'Restaurar' }).click();
+  await popup.getByRole('button', { name: 'Reset' }).click();
   await expect.poll(background).toBe('rgb(46, 52, 64)');
 
-  await popup.getByRole('button', { name: 'Modo escuro em todos os sites' }).click();
+  await popup.getByRole('button', { name: 'Dark mode on all sites' }).click();
   await expect.poll(background).toBe(WHITE);
 });
 
-test('um tom escolhido em um site já escuro é aplicado', async ({ page: tab, host, openPopup }) => {
+test('applies a tone picked on a site that is already dark', async ({
+  page: tab,
+  host,
+  openPopup,
+}) => {
   await tab.goto(await host({ '/': { body: page('body { background: #121212; color: #eee }') } }));
   await tab.waitForTimeout(800);
   const popup = await openPopup();
-  await expect(popup.getByRole('status')).toHaveText('Já é escuro, cores originais mantidas');
-  await popup.getByRole('tab', { name: 'Tom' }).click();
+  await expect(popup.getByRole('status')).toHaveText('Already dark, original colors kept');
+  await popup.getByRole('tab', { name: 'Tone' }).click();
   await popup.getByRole('radio', { name: 'Nord' }).click();
-  await expect(popup.getByRole('status')).toHaveText('Modo escuro ligado');
+  await expect(popup.getByRole('status')).toHaveText('Dark mode on');
   await expect.poll(() => style(tab, 'body', 'background-color')).not.toBe('rgb(18, 18, 18)');
-  await popup.getByRole('switch', { name: 'Modo escuro em 127.0.0.1' }).click();
+  await popup.getByRole('switch', { name: 'Dark mode on 127.0.0.1' }).click();
   await expect.poll(() => style(tab, 'body', 'background-color')).toBe('rgb(18, 18, 18)');
 });
 
-test('salva um preset só para o site', async ({ page: tab, host, openPopup, context }) => {
+test('saves a preset for a single site', async ({ page: tab, host, openPopup, context }) => {
   const url = await host({ '/': { body: page(LIGHT) } });
   await tab.goto(url);
   const popup = await openPopup();
-  await popup.getByRole('switch', { name: 'Preset deste site' }).click();
-  await popup.getByRole('tab', { name: 'Tom' }).click();
-  await popup.getByRole('radio', { name: 'Preto' }).click();
+  await popup.getByRole('switch', { name: 'Preset for this site' }).click();
+  await popup.getByRole('tab', { name: 'Tone' }).click();
+  await popup.getByRole('radio', { name: 'Black' }).click();
   await expect.poll(() => style(tab, 'body', 'background-color')).toBe('rgb(0, 0, 0)');
 
-  // `localhost` é outro site e continua com os ajustes gerais.
+  // `localhost` is another site and keeps the shared settings.
   const other = await context.newPage();
   await other.goto(url.replace('127.0.0.1', 'localhost'));
   await expect.poll(() => style(other, 'body', 'background-color')).toBe('rgb(24, 26, 27)');
 
   await popup.reload();
-  await expect(popup.getByRole('radio', { name: 'Preto' })).toBeChecked();
+  await expect(popup.getByRole('radio', { name: 'Black' })).toBeChecked();
   await tab.reload();
   await expect.poll(() => style(tab, 'body', 'background-color')).toBe('rgb(0, 0, 0)');
-  await popup.getByRole('switch', { name: 'Preset deste site' }).click();
+  await popup.getByRole('switch', { name: 'Preset for this site' }).click();
   await expect.poll(() => style(tab, 'body', 'background-color')).toBe('rgb(24, 26, 27)');
 });
 
@@ -383,7 +391,7 @@ test.describe('Aura', () => {
   const linkIcon = '<link rel="icon" href="/icon.svg">';
   const background = (tab: Page) => () => rgb(tab, 'body', 'background-color');
 
-  test('usa a cor do ícone e a aplica de imediato na visita seguinte', async ({
+  test('uses the icon color and applies it right away on the next visit', async ({
     page: tab,
     host,
   }) => {
@@ -405,7 +413,7 @@ test.describe('Aura', () => {
       })
       .toBeGreaterThan(10);
     await expectDark(tab, 'body');
-    // Cores guardadas em canais também acompanham a troca.
+    // Colors stored as channels follow the switch too.
     const card = () => style(tab, '.channels', 'background-color');
     await expect.poll(card).toBe(await style(tab, 'body', 'background-color'));
 
@@ -415,7 +423,7 @@ test.describe('Aura', () => {
     expect(await style(tab, 'body', 'background-color')).toBe(aura);
   });
 
-  test('não espera a página terminar de carregar', async ({ page: tab, host }) => {
+  test('does not wait for the page to finish loading', async ({ page: tab, host }) => {
     const png = Buffer.from(
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgWOAAAAGEAOHRqgTyAAAAAElFTkSuQmCC',
       'base64',
@@ -433,7 +441,7 @@ test.describe('Aura', () => {
     expect(await tab.evaluate(() => document.readyState)).toBe('interactive');
   });
 
-  test('prefere theme-color e a estende aos iframes', async ({ page: tab, host }) => {
+  test('prefers theme-color and extends it to iframes', async ({ page: tab, host }) => {
     const embed = await host({ '/': { body: page(LIGHT) } });
     const url = await host({
       '/': {
@@ -458,7 +466,7 @@ test.describe('Aura', () => {
       .toBe(await style(tab, 'body', 'background-color'));
   });
 
-  test('fica neutra em sites sem cor marcante', async ({ page: tab, host }) => {
+  test('stays neutral on sites without a distinctive color', async ({ page: tab, host }) => {
     await tab.goto(
       await host({
         '/': { body: page(LIGHT, CONTENT, linkIcon) },
@@ -471,9 +479,9 @@ test.describe('Aura', () => {
 });
 
 test.describe('Paper', () => {
-  test('mantém legíveis os textos coloridos', async ({ page: tab, host, configure }) => {
+  test('keeps colored text readable', async ({ page: tab, host, configure }) => {
     const colors = ['#c4170c', '#0645ad', '#006400', '#b8860b', '#800080'];
-    const body = colors.map((c, i) => `<p class="c${i}" style="color: ${c}">Texto</p>`).join('');
+    const body = colors.map((c, i) => `<p class="c${i}" style="color: ${c}">Text</p>`).join('');
     const url = await host({ '/': { body: page(LIGHT, body + CONTENT) } });
     for (const paperTone of ['dark', 'light'] as const) {
       await configure({ theme: 'paper', paperTone });
@@ -490,7 +498,7 @@ test.describe('Paper', () => {
       for (const i of colors.keys()) {
         const text = await luminance(`.c${i}`, 'color');
         const ratio = (Math.max(text, background) + 0.05) / (Math.min(text, background) + 0.05);
-        expect(ratio, `${colors[i]} no papel ${paperTone}`).toBeGreaterThanOrEqual(4.5);
+        expect(ratio, `${colors[i]} on ${paperTone} paper`).toBeGreaterThanOrEqual(4.5);
       }
     }
   });
@@ -498,7 +506,7 @@ test.describe('Paper', () => {
   const RED_IMAGE =
     '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><path fill="red" d="M0 0h400v200H0z"/></svg>';
 
-  /** Maior diferença entre canais na tela: zero significa que só há tons de cinza. */
+  /** Largest channel difference on screen: zero means only shades of gray. */
   async function screenStats(tab: Page) {
     const image = (await tab.screenshot()).toString('base64');
     return tab.evaluate(async (data) => {
@@ -506,7 +514,7 @@ test.describe('Paper', () => {
         await (await fetch(`data:image/png;base64,${data}`)).blob(),
       );
       const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d');
-      if (!context) throw new Error('Canvas indisponível');
+      if (!context) throw new Error('Canvas unavailable');
       context.drawImage(bitmap, 0, 0);
       const pixels = context.getImageData(0, 0, bitmap.width, bitmap.height).data;
       let color = 0;
@@ -530,7 +538,7 @@ test.describe('Paper', () => {
         body: page(
           `${css} .fixed { position: fixed; bottom: 0; right: 0; background: #0a0; color: #fff }`,
           `<img src="/red.svg"><iframe src="${embed}"></iframe><p><a href="/">Link</a></p>
-           <div class="fixed">Fixo</div>${CONTENT}`,
+           <div class="fixed">Fixed</div>${CONTENT}`,
         ),
       },
       '/red.svg': { type: 'image/svg+xml', body: RED_IMAGE },
@@ -538,7 +546,7 @@ test.describe('Paper', () => {
   };
 
   for (const paperTone of ['dark', 'light'] as const) {
-    test(`deixa tudo em tons de cinza, sem branco puro: ${paperTone}`, async ({
+    test(`turns everything gray, without pure white: ${paperTone}`, async ({
       page: tab,
       host,
       configure,
@@ -552,13 +560,13 @@ test.describe('Paper', () => {
       expect(color).toBeLessThanOrEqual(2);
       expect(brightest).toBeLessThan(250);
       expect(await style(tab, 'p a', 'text-decoration-line')).toBe('underline');
-      // O elemento fixo continua preso à janela, e não ao documento.
+      // The fixed element stays attached to the window, not to the document.
       const box = await tab.locator('.fixed').boundingBox();
       expect((box?.y ?? 0) + (box?.height ?? 0)).toBeCloseTo(720, 0);
     });
   }
 
-  test('vale em sites já escuros e sai sem deixar rastros', async ({
+  test('applies to dark sites and leaves no trace when turned off', async ({
     page: tab,
     host,
     configure,

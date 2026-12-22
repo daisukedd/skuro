@@ -30,13 +30,13 @@ function pixels(...colors: [r: number, g: number, b: number, a: number, count: n
 }
 
 it.each(['#000000', '#ffffff', '#ff0000', '#0a66c2', '#ffc857'])(
-  'converte %s sem perdas',
+  'converts %s without loss',
   (hex) => {
     expect(oklchToHex(rgbToOklch(...parseHex(hex)))).toBe(hex);
   },
 );
 
-it.each(Object.entries({ ...TONES, ...PAPERS }))('%s tem contraste AAA', (_, colors) => {
+it.each(Object.entries({ ...TONES, ...PAPERS }))('%s has AAA contrast', (_, colors) => {
   const [lighter, darker] = [colors.text, colors.background].sort(
     (a, b) => luminance(b) - luminance(a),
   );
@@ -44,7 +44,7 @@ it.each(Object.entries({ ...TONES, ...PAPERS }))('%s tem contraste AAA', (_, col
 });
 
 describe('Aura', () => {
-  it('tem contraste AAA para qualquer cor de marca e mantém o matiz', () => {
+  it('has AAA contrast for any brand color and keeps its hue', () => {
     for (let degrees = 0; degrees < 360; degrees += 5) {
       for (const c of [0.06, 0.15, 0.32]) {
         const h = (degrees * Math.PI) / 180;
@@ -56,7 +56,7 @@ describe('Aura', () => {
     }
   });
 
-  it('encontra a cor dominante de um ícone', () => {
+  it('finds the dominant color of an icon', () => {
     const seed = seedFromPixels(
       pixels(
         [255, 255, 255, 255, 600],
@@ -68,19 +68,19 @@ describe('Aura', () => {
     expect(seed?.h).toBeCloseTo(rgbToOklch(255, 0, 0).h, 1);
   });
 
-  it('ignora ícones sem cor marcante', () => {
+  it('ignores icons without a distinctive color', () => {
     expect(seedFromPixels(pixels([20, 20, 20, 255, 500], [255, 0, 0, 255, 5]))).toBeNull();
     expect(seedFromPixels(pixels([0, 0, 0, 0, 100]))).toBeNull();
     expect(seedFromRgb(30, 35, 39)).toBeNull();
   });
 
-  it('usa o tom neutro quando o site não tem cor', () => {
+  it('uses the neutral tone when the site has no color', () => {
     expect(getThemeColors(DEFAULT_SETTINGS, null)).toBe(TONES.neutral);
   });
 });
 
-it('volta aos padrões quando o tema salvo não existe', () => {
-  expect(withDefaults({ theme: 'removido', tone: 'removido', paperTone: 'x' })).toEqual(
+it('goes back to defaults when the saved theme does not exist', () => {
+  expect(withDefaults({ theme: 'removed', tone: 'removed', paperTone: 'x' })).toEqual(
     DEFAULT_SETTINGS,
   );
   expect(withDefaults({ theme: 'tone', tone: 'nord' })).toMatchObject({

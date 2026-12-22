@@ -12,16 +12,16 @@ import {
 const SITE = 'example.com';
 
 describe('shouldDarken', () => {
-  it('escurece páginas claras e preserva as que já são escuras', () => {
+  it('darkens light pages and leaves dark ones alone', () => {
     expect(shouldDarken(DEFAULT_SETTINGS, SITE, false)).toBe(true);
     expect(shouldDarken(DEFAULT_SETTINGS, SITE, true)).toBe(false);
   });
 
-  it('escurece tudo quando a detecção está desligada', () => {
+  it('darkens everything when detection is off', () => {
     expect(shouldDarken({ ...DEFAULT_SETTINGS, detectDarkPages: false }, SITE, true)).toBe(true);
   });
 
-  it('a escolha por site vale mais que a detecção, e a chave geral mais que ambas', () => {
+  it('a site choice beats detection, and the main switch beats both', () => {
     const on = withDefaults({ sites: { [SITE]: { active: true } } });
     expect(shouldDarken(on, SITE, true)).toBe(true);
     expect(shouldDarken({ ...on, enabled: false }, SITE, true)).toBe(false);
@@ -32,7 +32,7 @@ describe('shouldDarken', () => {
 });
 
 describe('setSiteActive', () => {
-  it('só guarda a escolha quando ela difere do automático', () => {
+  it('only stores a choice that differs from the automatic one', () => {
     const off = setSiteActive(DEFAULT_SETTINGS, SITE, false, false);
     expect(off.sites).toEqual({ [SITE]: { active: false } });
     expect(setSiteActive(off, SITE, true, false).sites).toEqual({});
@@ -41,19 +41,19 @@ describe('setSiteActive', () => {
     });
   });
 
-  it('desliga o Paper em um site que já é escuro', () => {
+  it('turns Paper off on a site that is already dark', () => {
     const paper = withDefaults({ theme: 'paper' });
     expect(setSiteActive(paper, SITE, false, true).sites).toEqual({ [SITE]: { active: false } });
   });
 });
 
-describe('preset por site', () => {
+describe('site presets', () => {
   const saved = changeLook(setSitePreset(DEFAULT_SETTINGS, SITE, true), SITE, {
     theme: 'tone',
     tone: 'nord',
   });
 
-  it('muda só o site salvo, e as mudanças gerais não o afetam', () => {
+  it('changes only the saved site, which shared changes do not affect', () => {
     expect(getLook(saved, SITE)).toMatchObject({ theme: 'tone', tone: 'nord' });
     expect(getLook(saved, 'other.com').theme).toBe('aura');
     const general = changeLook(saved, 'other.com', { theme: 'paper' });
@@ -61,21 +61,21 @@ describe('preset por site', () => {
     expect(getLook(general, SITE).theme).toBe('tone');
   });
 
-  it('vale em páginas já escuras e volta ao geral quando desfeito', () => {
+  it('applies to dark pages and goes back to the shared look when undone', () => {
     expect(shouldDarken(saved, SITE, true)).toBe(true);
     const undone = setSitePreset(saved, SITE, false);
     expect(undone.sites).toEqual({});
     expect(getLook(undone, SITE).theme).toBe('aura');
   });
 
-  it('é mantido ao desligar e religar o site', () => {
+  it('survives turning the site off and on', () => {
     const off = setSiteActive(saved, SITE, false, false);
     expect(shouldDarken(off, SITE, false)).toBe(false);
     expect(setSiteActive(off, SITE, true, false)).toEqual(saved);
   });
 });
 
-it('converte as regras de versões anteriores', () => {
+it('converts rules from previous versions', () => {
   expect(withDefaults({ sites: { a: 'on', b: 'off' } }).sites).toEqual({
     a: { active: true },
     b: { active: false },

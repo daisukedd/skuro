@@ -17,7 +17,7 @@ import { watchSiteColor } from './site-color.ts';
 
 const RECHECK_DELAY = 300;
 
-/** Hostname da aba; os iframes seguem a escolha feita para a página principal. */
+/** Hostname of the tab; iframes follow the choice made for the main page. */
 function getSite(): string {
   const top = location.ancestorOrigins[location.ancestorOrigins.length - 1];
   return top && URL.canParse(top) ? new URL(top).hostname : location.hostname;
@@ -48,7 +48,7 @@ function applyTheme(): void {
       mode: isPaper && paperTone === 'light' ? 0 : 1,
       brightness,
       contrast,
-      // No Paper, a página já fica sem cor.
+      // Paper already removes all color from the page.
       sepia: isPaper ? 0 : look.sepia,
       grayscale: isPaper ? 100 : look.grayscale,
       darkSchemeBackgroundColor: background,
@@ -81,7 +81,7 @@ function scheduleCheck(): void {
 function watchPage(): void {
   const start = () => {
     checkPage();
-    // Muitos sites têm um botão de tema próprio, que altera estes atributos.
+    // Many sites have their own theme button, which changes these attributes.
     const observer = new MutationObserver(scheduleCheck);
     const attributeFilter = ['class', 'theme', 'data-theme', 'data-mode', 'data-color-mode'];
     attributeFilter.push('data-bs-theme', 'data-color-scheme');
@@ -135,9 +135,9 @@ async function main(): Promise<void> {
 }
 
 /**
- * Abas que carregam durante a instalação podem receber o script duas vezes, e dois motores na mesma
- * página desligam um ao outro. Após uma atualização, a instância antiga perde o acesso à extensão e
- * pode ser substituída.
+ * Tabs loading during installation may receive the script twice, and two engines on the same page
+ * turn each other off. After an update, the old instance loses access to the extension and can be
+ * replaced.
  */
 function claimPage(): boolean {
   const { runtime } = chrome;
@@ -147,7 +147,7 @@ function claimPage(): boolean {
   return true;
 }
 
-// Fora de documentos HTML (XML, SVG, PDF) não há tema a aplicar.
+// Outside HTML documents (XML, SVG, PDF) there is no theme to apply.
 if (
   document.documentElement instanceof HTMLHtmlElement &&
   document.contentType !== 'application/pdf' &&

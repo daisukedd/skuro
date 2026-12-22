@@ -8,7 +8,7 @@ type FixFields = Pick<
 
 export interface SiteEntry extends Partial<FixFields> {
   url: string[];
-  /** O site já é escuro. */
+  /** The site is already dark. */
   dark?: true;
 }
 
@@ -43,7 +43,7 @@ export function parseFixes(config: string): SiteEntry[] {
         const command = sections[i] ?? '';
         const value = sections[i + 1] ?? '';
         const field = FIELDS[command];
-        if (!field) throw new Error(`Comando desconhecido em correções: "${command}"`);
+        if (!field) throw new Error(`Unknown command in site fixes: "${command}"`);
         if (field === 'css') entry.css = value.trim();
         else entry[field] = lines(value);
       }
@@ -87,7 +87,7 @@ export interface PageFixes {
   fixes: FixFields;
 }
 
-/** Combina as correções genéricas com as específicas da URL. */
+/** Merges the generic fixes with the ones specific to the URL. */
 export function resolveFixes(href: string, stored: Record<string, unknown>): PageFixes {
   const matching = fixesKeysFor(href)
     .flatMap((key) => (stored[key] as SiteEntry[] | undefined) ?? [])

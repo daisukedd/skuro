@@ -7,7 +7,7 @@ export interface Color {
 
 let context: OffscreenCanvasRenderingContext2D | null | undefined;
 
-/** Lê uma cor computada; formatos como `oklch()` são convertidos por um canvas. */
+/** Parses a computed color; formats such as `oklch()` are converted through a canvas. */
 export function parseColor(css: string): Color {
   const rgb = /^rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)$/.exec(css);
   if (rgb) {

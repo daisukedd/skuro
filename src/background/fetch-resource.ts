@@ -24,8 +24,8 @@ function isLocalHost(hostname: string): boolean {
 }
 
 /**
- * Uma página controla quais URLs a extensão busca (via `<link>`). Sites públicos só podem
- * alcançar recursos https públicos, para não usarem a extensão como ponte à rede local.
+ * A page controls which URLs the extension fetches (through `<link>`). Public sites may only
+ * reach public https resources, so they cannot use the extension as a bridge to a local network.
  */
 export function isAllowed(target: string, pageOrigin: string): boolean {
   const url = new URL(target);
@@ -45,16 +45,16 @@ async function toDataURL(response: Response): Promise<string> {
 }
 
 async function fetchAllowed(url: string, mimeType: string, pageOrigin: string): Promise<Response> {
-  if (!isAllowed(url, pageOrigin)) throw new Error(`Recurso não permitido: ${url}`);
+  if (!isAllowed(url, pageOrigin)) throw new Error(`Resource not allowed: ${url}`);
 
   const response = await fetch(url, { cache: 'force-cache', credentials: 'omit' });
   if (!response.ok) throw new Error(`HTTP ${response.status}: ${url}`);
   if (!isAllowed(response.url, pageOrigin)) {
-    throw new Error(`Redirecionamento não permitido: ${url}`);
+    throw new Error(`Redirect not allowed: ${url}`);
   }
   const contentType = response.headers.get('Content-Type') ?? '';
   if (!contentType.toLowerCase().startsWith(mimeType)) {
-    throw new Error(`Tipo inesperado (${contentType}): ${url}`);
+    throw new Error(`Unexpected type (${contentType}): ${url}`);
   }
   return response;
 }
@@ -63,7 +63,7 @@ export async function fetchImage(url: string, pageOrigin: string): Promise<Blob>
   return (await fetchAllowed(url, 'image/', pageOrigin)).blob();
 }
 
-/** Busca CSS e imagens de outra origem, sem cookies, para o cálculo das cores. */
+/** Fetches cross-origin CSS and images, without cookies, so their colors can be computed. */
 export async function fetchResource(
   { url, responseType }: FetchRequest,
   pageOrigin: string,

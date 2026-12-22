@@ -4,11 +4,11 @@ import type { MessageKey } from './i18n.ts';
 
 export interface SiteState {
   active: boolean;
-  /** Ausente enquanto a página não responde. */
+  /** Missing until the page answers. */
   message?: MessageKey;
 }
 
-/** `status` é `null` quando a extensão não pode rodar na página, e `undefined` ao carregar. */
+/** `status` is `null` when the extension cannot run on the page, `undefined` while loading. */
 export function getSiteState(
   settings: Settings,
   status: StatusResponse | null | undefined,

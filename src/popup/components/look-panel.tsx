@@ -35,7 +35,7 @@ function Panel({ title, description, children }: PanelProps) {
   );
 }
 
-/** Cor detectada; `undefined` enquanto a página não responde. */
+/** Detected color; `undefined` until the page answers. */
 function SeedValue({ seed }: { seed: Seed | null | undefined }) {
   if (seed === undefined) return null;
   if (!seed) return <span className="text-muted-foreground">{t('auraNeutral')}</span>;
@@ -86,7 +86,7 @@ export function LookPanel({ look, seed, onChange }: LookPanelProps) {
             aria-label={t('paperTone')}
             value={look.paperTone}
             onValueChange={(paperTone) => {
-              // Clicar no item já escolhido o desmarcaria.
+              // Clicking the selected item would deselect it.
               if (paperTone) onChange({ paperTone: paperTone as PaperTone });
             }}
           >

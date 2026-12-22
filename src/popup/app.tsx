@@ -49,7 +49,7 @@ export function App({ initialSettings, tab, shortcut }: AppProps) {
 
   const onLookChange = (changes: Partial<Look>) => {
     const next = changeLook(settings, site, changes);
-    // Escolher um tema em um site mantido como está é um pedido para aplicá-lo ali.
+    // Picking a theme on a site that was left untouched is a request to apply it there.
     const isKeptDark = message === 'siteAlreadyDark';
     update(isKeptDark ? setSiteActive(next, site, true, true) : next);
   };
