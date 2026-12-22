@@ -1,4 +1,6 @@
 import { fileURLToPath } from 'node:url';
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 import { chromeExtension } from './build/extension.ts';
 import pkg from './package.json' with { type: 'json' };
@@ -9,7 +11,8 @@ export default defineConfig(({ mode }) => ({
   root: resolve('src'),
   publicDir: resolve('public'),
   base: './',
-  plugins: [chromeExtension(pkg.version)],
+  resolve: { alias: { '@': resolve('src') } },
+  plugins: [react(), tailwindcss(), chromeExtension(pkg.version)],
   build: {
     outDir: resolve('dist'),
     emptyOutDir: true,

@@ -1,9 +1,12 @@
+import { isPresetId, type PresetId } from './presets.ts';
+
 export type SiteOverride = 'on' | 'off';
 
 export interface Settings {
   enabled: boolean;
   /** Mantém intactas as páginas que já são escuras. */
   detectDarkPages: boolean;
+  preset: PresetId;
   brightness: number;
   contrast: number;
   sepia: number;
@@ -17,6 +20,7 @@ export const SETTINGS_KEY = 'settings';
 export const DEFAULT_SETTINGS: Readonly<Settings> = {
   enabled: true,
   detectDarkPages: true,
+  preset: 'skuro',
   brightness: 100,
   contrast: 100,
   sepia: 0,
@@ -25,7 +29,10 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
 };
 
 export function withDefaults(stored: unknown): Settings {
-  return { ...DEFAULT_SETTINGS, ...(stored as Partial<Settings> | undefined) };
+  const settings = { ...DEFAULT_SETTINGS, ...(stored as Partial<Settings> | undefined) };
+  // Um preset pode deixar de existir entre versões.
+  if (!isPresetId(settings.preset)) settings.preset = DEFAULT_SETTINGS.preset;
+  return settings;
 }
 
 export async function loadSettings(): Promise<Settings> {

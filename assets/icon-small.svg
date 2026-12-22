@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="window"><rect width="16" height="16" rx="3.5" /></clipPath>
+    <mask id="moon">
+      <circle cx="8.2" cy="10" r="4.2" fill="#fff" />
+      <circle cx="10.3" cy="8.5" r="3.4" fill="#000" />
+    </mask>
+  </defs>
+  <g clip-path="url(#window)">
+    <rect width="16" height="16" fill="#1c1b22" />
+    <rect width="16" height="4" fill="#ffc857" />
+    <circle cx="8.2" cy="10" r="4.2" fill="#ffc857" mask="url(#moon)" />
+  </g>
+</svg>

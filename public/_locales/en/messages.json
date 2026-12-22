@@ -1,0 +1,89 @@
+{
+  "lang": {
+    "message": "en"
+  },
+  "extDescription": {
+    "message": "Dark mode for any website that keeps page colors and layout intact."
+  },
+  "commandToggle": {
+    "message": "Turn dark mode on or off"
+  },
+  "darkMode": {
+    "message": "Dark mode"
+  },
+  "thisPage": {
+    "message": "This page"
+  },
+  "siteToggle": {
+    "message": "Dark mode on $1"
+  },
+  "siteActive": {
+    "message": "Dark mode on"
+  },
+  "siteOff": {
+    "message": "Off for this site"
+  },
+  "siteAlreadyDark": {
+    "message": "Already dark, original colors kept"
+  },
+  "siteUnavailable": {
+    "message": "Chrome does not allow extensions here"
+  },
+  "globalOff": {
+    "message": "Off for all sites"
+  },
+  "themes": {
+    "message": "Theme"
+  },
+  "preset_skuro": {
+    "message": "Default"
+  },
+  "preset_oled": {
+    "message": "Black"
+  },
+  "preset_soft": {
+    "message": "Soft"
+  },
+  "preset_warm": {
+    "message": "Warm"
+  },
+  "preset_midnight": {
+    "message": "Midnight"
+  },
+  "preset_forest": {
+    "message": "Forest"
+  },
+  "preset_nord": {
+    "message": "Nord"
+  },
+  "preset_dracula": {
+    "message": "Dracula"
+  },
+  "adjustments": {
+    "message": "Adjustments"
+  },
+  "reset": {
+    "message": "Reset"
+  },
+  "brightness": {
+    "message": "Brightness"
+  },
+  "contrast": {
+    "message": "Contrast"
+  },
+  "sepia": {
+    "message": "Sepia"
+  },
+  "grayscale": {
+    "message": "Grayscale"
+  },
+  "keepDark": {
+    "message": "Keep sites that are already dark"
+  },
+  "shortcutHint": {
+    "message": "Turn on or off"
+  },
+  "setShortcut": {
+    "message": "Set a shortcut"
+  }
+}

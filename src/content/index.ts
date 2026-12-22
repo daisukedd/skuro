@@ -1,6 +1,7 @@
 import './fetch-bridge.ts';
 import { disable, enable, isEnabled } from 'darkreader';
 import type { StatusRequest, StatusResponse } from '../shared/messages.ts';
+import { PRESETS } from '../shared/presets.ts';
 import { SETTINGS_KEY, shouldDarken, withDefaults, type Settings } from '../shared/settings.ts';
 import { fixesKeysFor, resolveFixes, type PageFixes } from '../shared/site-fixes.ts';
 import { isPageDark } from './dark-page.ts';
@@ -21,8 +22,16 @@ let pageIsDark = false;
 function applyTheme(): void {
   if (shouldDarken(settings, site, pageIsDark)) {
     const { brightness, contrast, sepia, grayscale } = settings;
+    const colors = PRESETS[settings.preset];
     enable(
-      { brightness, contrast, sepia, grayscale },
+      {
+        brightness,
+        contrast,
+        sepia,
+        grayscale,
+        darkSchemeBackgroundColor: colors.background,
+        darkSchemeTextColor: colors.text,
+      },
       {
         ...pageFixes.fixes,
         disableStyleSheetsProxy: false,

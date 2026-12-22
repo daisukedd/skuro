@@ -1,7 +1,13 @@
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
-import { chromium, test as base, type BrowserContext, type Worker } from '@playwright/test';
+import {
+  chromium,
+  test as base,
+  type BrowserContext,
+  type Page,
+  type Worker,
+} from '@playwright/test';
 import type { Settings } from '../../src/shared/settings.ts';
 
 const DIST = fileURLToPath(new URL('../../dist', import.meta.url));
@@ -28,6 +34,11 @@ async function serve(resources: Record<string, Resource>) {
   return { port, close: () => server.close() };
 }
 
+interface Options {
+  /** Idioma da interface do Chrome. */
+  uiLanguage: string;
+}
+
 interface Fixtures {
   context: BrowserContext;
   worker: Worker;
@@ -35,14 +46,17 @@ interface Fixtures {
   /** Publica uma página em um servidor local e retorna sua URL. */
   host: (resources: Record<string, Resource>) => Promise<string>;
   configure: (settings: Partial<Settings>) => Promise<void>;
+  /** Abre o popup em uma aba, apontado para a página de teste. */
+  openPopup: () => Promise<Page>;
 }
 
-export const test = base.extend<Fixtures>({
-  // eslint-disable-next-line no-empty-pattern
-  context: async ({}, use) => {
+export const test = base.extend<Options & Fixtures>({
+  uiLanguage: ['pt_BR', { option: true }],
+  context: async ({ uiLanguage }, use) => {
     const context = await chromium.launchPersistentContext('', {
       channel: 'chromium',
       colorScheme: 'light',
+      env: { ...process.env, LANGUAGE: uiLanguage },
       args: [`--disable-extensions-except=${DIST}`, `--load-extension=${DIST}`],
     });
     await use(context);
@@ -78,6 +92,17 @@ export const test = base.extend<Fixtures>({
     await use((settings) =>
       worker.evaluate((value) => chrome.storage.local.set({ settings: value }), settings),
     );
+  },
+  openPopup: async ({ context, extensionUrl }, use) => {
+    await use(async () => {
+      const popup = await context.newPage();
+      await popup.addInitScript(() => {
+        const query = chrome.tabs.query.bind(chrome.tabs);
+        chrome.tabs.query = (async () => query({ url: 'http://127.0.0.1/*' })) as typeof query;
+      });
+      await popup.goto(`${extensionUrl}popup/index.html`);
+      return popup;
+    });
   },
 });
 

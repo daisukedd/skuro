@@ -12,11 +12,13 @@ export function createManifest(version: string) {
   return {
     manifest_version: 3,
     name: 'Skuro',
-    description: 'Modo escuro para qualquer site, preservando as cores e o layout das páginas.',
+    description: '__MSG_extDescription__',
+    default_locale: 'en',
     ...toChromeVersion(version),
     minimum_chrome_version: '119',
     icons: {
       16: 'icons/icon-16.png',
+      32: 'icons/icon-32.png',
       48: 'icons/icon-48.png',
       128: 'icons/icon-128.png',
     },
@@ -24,7 +26,7 @@ export function createManifest(version: string) {
       default_popup: 'popup/index.html',
       default_icon: {
         16: 'icons/icon-16.png',
-        48: 'icons/icon-48.png',
+        32: 'icons/icon-32.png',
       },
     },
     background: { service_worker: 'background.js', type: 'module' },
@@ -38,8 +40,8 @@ export function createManifest(version: string) {
     host_permissions: ['<all_urls>'],
     commands: {
       toggle: {
-        suggested_key: { default: 'Alt+Shift+D' },
-        description: 'Ligar ou desligar o modo escuro',
+        suggested_key: { default: 'Alt+Shift+K' },
+        description: '__MSG_commandToggle__',
       },
     },
   } satisfies chrome.runtime.ManifestV3 & Record<string, unknown>;

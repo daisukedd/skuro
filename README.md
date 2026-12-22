@@ -5,8 +5,10 @@ destaque, as imagens e o layout das páginas.
 
 - Recalcula cada cor da página, em vez de inverter tudo com um filtro.
 - Mantém intactos os sites que já são escuros e acompanha o botão de tema do próprio site.
+- Oito temas prontos (Padrão, Preto, Suave, Quente, Noite, Floresta, Nord e Dracula).
 - Liga e desliga por site, com ajuste de brilho, contraste, sépia e tons de cinza.
-- Atalho `Alt+Shift+D` para ligar ou desligar (configurável em `chrome://extensions/shortcuts`).
+- Interface em inglês, português do Brasil e espanhol, conforme o idioma do navegador.
+- Atalho `Alt+Shift+K` para ligar ou desligar (configurável em `chrome://extensions/shortcuts`).
 
 ## Começando
 
@@ -47,8 +49,10 @@ como biblioteca. O Skuro cuida da integração com o navegador:
 src/content/      Aplica o tema e detecta páginas que já são escuras
 src/page/         Avisa o motor sobre estilos criados por JavaScript (roda no contexto da página)
 src/background/   Busca CSS e imagens de outras origens; instala as correções por site
-src/popup/        Interface da extensão
-src/shared/       Preferências, padrões de URL e correções por site
+src/popup/        Interface da extensão (React, Tailwind CSS e shadcn/ui)
+src/shared/       Preferências, temas, padrões de URL e correções por site
+public/_locales/  Traduções
+assets/           Ícone em SVG
 src/manifest.ts   Definição do manifest.json
 build/            Plugins do Vite: content scripts e adaptações do motor
 vendor/           Correções por site mantidas pelo projeto Dark Reader
@@ -57,6 +61,13 @@ tests/            Testes unitários e, em tests/e2e/, testes no Chromium
 
 O pacote `darkreader` tem versão exata, pois `build/engine.ts` altera trechos dele. Se um trecho mudar
 em uma atualização, o build falha com uma mensagem indicando o que revisar.
+
+### Tarefas comuns
+
+- **Novo tema:** adicione as cores em `src/shared/presets.ts` e o nome (`preset_<id>`) em cada idioma.
+- **Novo idioma:** copie `public/_locales/en` para a pasta do novo código e traduza as mensagens.
+- **Novo componente shadcn/ui:** `npx shadcn@latest add <componente>`.
+- **Ícone:** edite os SVGs em `assets/` e rode `npm run icons`.
 
 ### Permissões
 

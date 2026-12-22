@@ -217,35 +217,34 @@ test.describe('páginas que já são escuras', () => {
   });
 });
 
-test('o popup controla o tema e guarda as preferências', async ({
-  page: tab,
-  host,
-  context,
-  extensionUrl,
-}) => {
+test('o popup controla o tema e guarda as preferências', async ({ page: tab, host, openPopup }) => {
   await tab.goto(await host({ '/': { body: page(LIGHT) } }));
   await expectDark(tab, 'body');
+  const background = () => style(tab, 'body', 'background-color');
 
-  // O popup consulta a aba ativa; aberto como aba, ele precisa enxergar a página de teste.
-  const popup = await context.newPage();
-  await popup.addInitScript(() => {
-    const query = chrome.tabs.query.bind(chrome.tabs);
-    chrome.tabs.query = (async () => query({ url: 'http://127.0.0.1/*' })) as typeof query;
-  });
-  await popup.goto(`${extensionUrl}popup/index.html`);
-  await expect(popup.locator('#site')).toHaveText('127.0.0.1');
-
-  await popup.locator('#site-enabled').uncheck();
-  await expect.poll(() => style(tab, 'body', 'background-color')).toBe(WHITE);
-  await popup.locator('#site-enabled').check();
+  const popup = await openPopup();
+  const site = popup.getByRole('switch', { name: 'Modo escuro em 127.0.0.1' });
+  await site.click();
+  await expect.poll(background).toBe(WHITE);
+  await expect(popup.getByRole('status')).toHaveText('Desligado neste site');
+  await site.click();
   await expectDark(tab, 'body');
 
-  const before = await style(tab, 'body', 'background-color');
-  await popup.locator('#brightness').fill('60');
-  await expect.poll(() => style(tab, 'body', 'background-color')).not.toBe(before);
+  await popup.getByRole('radio', { name: 'Preto' }).click();
+  await expect.poll(background).toBe('rgb(0, 0, 0)');
+  await popup.getByRole('radio', { name: 'Nord' }).click();
+  await expect.poll(background).toBe('rgb(46, 52, 64)');
+
+  const brightness = popup.getByRole('slider', { name: 'Brilho' });
+  await brightness.press('Home');
+  await expect.poll(background).not.toBe('rgb(46, 52, 64)');
 
   await popup.reload();
-  await expect(popup.locator('#brightness')).toHaveValue('60');
-  await popup.locator('#enabled').uncheck();
-  await expect.poll(() => style(tab, 'body', 'background-color')).toBe(WHITE);
+  await expect(popup.getByRole('radio', { name: 'Nord' })).toBeChecked();
+  await expect(brightness).toHaveAttribute('aria-valuenow', '50');
+  await popup.getByRole('button', { name: 'Restaurar' }).click();
+  await expect.poll(background).toBe('rgb(46, 52, 64)');
+
+  await popup.getByRole('switch', { name: 'Modo escuro', exact: true }).click();
+  await expect.poll(background).toBe(WHITE);
 });

@@ -1,0 +1,89 @@
+{
+  "lang": {
+    "message": "es"
+  },
+  "extDescription": {
+    "message": "Modo oscuro para cualquier sitio, conservando los colores y el diseño de las páginas."
+  },
+  "commandToggle": {
+    "message": "Activar o desactivar el modo oscuro"
+  },
+  "darkMode": {
+    "message": "Modo oscuro"
+  },
+  "thisPage": {
+    "message": "Esta página"
+  },
+  "siteToggle": {
+    "message": "Modo oscuro en $1"
+  },
+  "siteActive": {
+    "message": "Modo oscuro activado"
+  },
+  "siteOff": {
+    "message": "Desactivado en este sitio"
+  },
+  "siteAlreadyDark": {
+    "message": "Ya es oscuro, se conservan los colores"
+  },
+  "siteUnavailable": {
+    "message": "Chrome no permite extensiones aquí"
+  },
+  "globalOff": {
+    "message": "Desactivado en todos los sitios"
+  },
+  "themes": {
+    "message": "Tema"
+  },
+  "preset_skuro": {
+    "message": "Original"
+  },
+  "preset_oled": {
+    "message": "Negro"
+  },
+  "preset_soft": {
+    "message": "Suave"
+  },
+  "preset_warm": {
+    "message": "Cálido"
+  },
+  "preset_midnight": {
+    "message": "Noche"
+  },
+  "preset_forest": {
+    "message": "Bosque"
+  },
+  "preset_nord": {
+    "message": "Nord"
+  },
+  "preset_dracula": {
+    "message": "Dracula"
+  },
+  "adjustments": {
+    "message": "Ajustes"
+  },
+  "reset": {
+    "message": "Restablecer"
+  },
+  "brightness": {
+    "message": "Brillo"
+  },
+  "contrast": {
+    "message": "Contraste"
+  },
+  "sepia": {
+    "message": "Sepia"
+  },
+  "grayscale": {
+    "message": "Grises"
+  },
+  "keepDark": {
+    "message": "Mantener sitios que ya son oscuros"
+  },
+  "shortcutHint": {
+    "message": "Activar o desactivar"
+  },
+  "setShortcut": {
+    "message": "Definir un atajo"
+  }
+}

@@ -1,53 +1,11 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <title>Skuro</title>
-    <link rel="stylesheet" href="./popup.css" />
-    <script type="module" src="./popup.ts"></script>
+    <script type="module" src="./main.tsx"></script>
   </head>
   <body>
-    <header>
-      <h1>Skuro</h1>
-      <span id="version"></span>
-    </header>
-
-    <label class="row">
-      <span>Modo escuro</span>
-      <input id="enabled" type="checkbox" role="switch" />
-    </label>
-
-    <fieldset id="options">
-      <label class="row">
-        <span>
-          <span id="site">Este site</span>
-          <small id="site-status"></small>
-        </span>
-        <input id="site-enabled" type="checkbox" role="switch" disabled />
-      </label>
-      <label class="row">
-        <span>Manter sites que já são escuros</span>
-        <input id="detect" type="checkbox" role="switch" />
-      </label>
-
-      <label class="slider">
-        <span>Brilho</span><output for="brightness"></output>
-        <input id="brightness" type="range" min="50" max="150" step="5" />
-      </label>
-      <label class="slider">
-        <span>Contraste</span><output for="contrast"></output>
-        <input id="contrast" type="range" min="50" max="150" step="5" />
-      </label>
-      <label class="slider">
-        <span>Sépia</span><output for="sepia"></output>
-        <input id="sepia" type="range" min="0" max="100" step="5" />
-      </label>
-      <label class="slider">
-        <span>Tons de cinza</span><output for="grayscale"></output>
-        <input id="grayscale" type="range" min="0" max="100" step="5" />
-      </label>
-
-      <button id="reset" type="button">Restaurar cores</button>
-    </fieldset>
+    <div id="root"></div>
   </body>
 </html>
