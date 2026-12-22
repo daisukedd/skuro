@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toChromeVersion } from '../src/version';
+import { toChromeVersion } from '../src/version.ts';
 
 describe('toChromeVersion', () => {
   it('mantém uma versão estável', () => {

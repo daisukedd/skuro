@@ -1,7 +1,7 @@
 {
   "name": "skuro",
   "version": "0.1.0",
-  "description": "Extensão Hello World para o Chrome (Manifest V3)",
+  "description": "Extensão do Chrome que aplica modo escuro a qualquer site",
   "private": true,
   "type": "module",
   "engines": {
@@ -19,7 +19,8 @@
     "test:watch": "vitest",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
     "release": "commit-and-tag-version",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test:e2e": "npm run build && playwright test"
   },
   "lint-staged": {
     "*.{ts,js}": [
@@ -37,6 +38,7 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
     "@types/chrome": "^0.3.10",
     "@types/node": "^26.6.12",
     "commit-and-tag-version": "^13.6.2",
@@ -45,12 +47,14 @@
     "fflate": "^0.8.4",
     "globals": "^17.15.1",
     "husky": "^9.1.7",
-    "jsdom": "^31.3.0",
     "lint-staged": "^17.7.1",
     "prettier": "^3.10.3",
     "typescript": "~6.0",
     "typescript-eslint": "^8.77.0",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "darkreader": "4.9.135"
   }
 }

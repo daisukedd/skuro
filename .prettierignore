@@ -3,3 +3,6 @@ releases
 coverage
 package-lock.json
 CHANGELOG.md
+vendor
+test-results
+playwright-report

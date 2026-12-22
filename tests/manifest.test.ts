@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { createManifest } from '../src/manifest';
+import { createManifest } from '../src/manifest.ts';
 
 describe('createManifest', () => {
   const manifest = createManifest('1.2.3');
@@ -10,8 +10,8 @@ describe('createManifest', () => {
   });
 
   it('referencia arquivos que existem', () => {
-    expect(existsSync(`src/${manifest.action?.default_popup}`)).toBe(true);
-    for (const icon of Object.values(manifest.icons ?? {})) {
+    expect(existsSync(`src/${manifest.action.default_popup}`)).toBe(true);
+    for (const icon of Object.values(manifest.icons)) {
       expect(existsSync(`public/${icon}`), icon).toBe(true);
     }
   });

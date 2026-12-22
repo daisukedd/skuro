@@ -1,8 +1,12 @@
 # Skuro
 
-Extensão "Hello World" para o Chrome (Manifest V3), baseada no
-[tutorial oficial](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world),
-com TypeScript, Vite, ESLint, Prettier e Vitest.
+Extensão do Chrome (Manifest V3) que aplica modo escuro a qualquer site, preservando as cores de
+destaque, as imagens e o layout das páginas.
+
+- Recalcula cada cor da página, em vez de inverter tudo com um filtro.
+- Mantém intactos os sites que já são escuros e acompanha o botão de tema do próprio site.
+- Liga e desliga por site, com ajuste de brilho, contraste, sépia e tons de cinza.
+- Atalho `Alt+Shift+D` para ligar ou desligar (configurável em `chrome://extensions/shortcuts`).
 
 ## Começando
 
@@ -19,30 +23,53 @@ No Chrome:
 2. Clique em **Carregar sem compactação** e selecione a pasta `dist/`.
 3. Fixe a extensão pelo ícone de quebra-cabeça e clique nela para abrir o popup.
 
-Durante o desenvolvimento, use `npm run dev` para recompilar a cada alteração. Mudanças no popup
-aparecem ao reabri-lo; mudanças no manifest exigem reiniciar o comando e recarregar a extensão.
+Durante o desenvolvimento, use `npm run dev` para recompilar a cada alteração. Depois,
+recarregue a extensão em `chrome://extensions`. Mudanças no manifest exigem reiniciar o comando.
 
 ## Comandos
 
-| Comando           | Descrição                                            |
-| ----------------- | ---------------------------------------------------- |
-| `npm run dev`     | Build contínuo em `dist/`, com sourcemaps            |
-| `npm run build`   | Build de produção em `dist/`                         |
-| `npm run check`   | Formatação, lint, tipos, testes e build (igual à CI) |
-| `npm run format`  | Formata o código                                     |
-| `npm run release` | Atualiza versão e changelog, cria commit e tag       |
-| `npm run package` | Gera `releases/skuro-<versão>.zip` para a Web Store  |
+| Comando            | Descrição                                                     |
+| ------------------ | ------------------------------------------------------------- |
+| `npm run dev`      | Build contínuo em `dist/`, com sourcemaps                     |
+| `npm run build`    | Build de produção em `dist/`                                  |
+| `npm run check`    | Formatação, lint, tipos, testes e build (igual à CI)          |
+| `npm run test:e2e` | Testes no Chromium (antes: `npx playwright install chromium`) |
+| `npm run format`   | Formata o código                                              |
+| `npm run release`  | Atualiza versão e changelog, cria commit e tag                |
+| `npm run package`  | Gera `releases/skuro-<versão>.zip` para a Web Store           |
 
-## Estrutura
+## Como funciona
+
+O cálculo das cores é feito pelo [Dark Reader](https://github.com/darkreader/darkreader) (MIT), usado
+como biblioteca. O Skuro cuida da integração com o navegador:
 
 ```text
+src/content/      Aplica o tema e detecta páginas que já são escuras
+src/page/         Avisa o motor sobre estilos criados por JavaScript (roda no contexto da página)
+src/background/   Busca CSS e imagens de outras origens; instala as correções por site
+src/popup/        Interface da extensão
+src/shared/       Preferências, padrões de URL e correções por site
 src/manifest.ts   Definição do manifest.json
-src/version.ts    Conversão de SemVer para o formato do Chrome
-src/popup/        Interface do popup
-public/           Arquivos copiados sem alteração (ícones)
-tests/            Testes
-scripts/          Empacotamento
+build/            Plugins do Vite: content scripts e adaptações do motor
+vendor/           Correções por site mantidas pelo projeto Dark Reader
+tests/            Testes unitários e, em tests/e2e/, testes no Chromium
 ```
+
+O pacote `darkreader` tem versão exata, pois `build/engine.ts` altera trechos dele. Se um trecho mudar
+em uma atualização, o build falha com uma mensagem indicando o que revisar.
+
+### Permissões
+
+- **Ler e alterar dados em todos os sites:** aplicar o tema e ler folhas de estilo de CDNs.
+- **`storage`:** guardar as preferências, somente neste navegador.
+- **`scripting`:** aplicar o tema às abas já abertas quando a extensão é instalada.
+
+Nenhum dado é coletado ou enviado. Recursos de outras origens são buscados sem cookies.
+
+### Limitações
+
+- Extensões não rodam em `chrome://`, na Chrome Web Store nem no leitor de PDF.
+- Texto sobre imagens claras pode perder contraste. Nesses casos, desligue o tema no site pelo popup.
 
 ## Versionamento
 
