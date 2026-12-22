@@ -1,7 +1,21 @@
 {
   "name": "skuro",
   "version": "0.1.0",
-  "description": "Extensão do Chrome que aplica modo escuro a qualquer site",
+  "description": "Chrome extension that gives every website a dark theme in its own brand color",
+  "license": "MIT",
+  "homepage": "https://github.com/daisukedd/skuro#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/daisukedd/skuro.git"
+  },
+  "bugs": "https://github.com/daisukedd/skuro/issues",
+  "keywords": [
+    "chrome-extension",
+    "dark-mode",
+    "dark-theme",
+    "grayscale",
+    "manifest-v3"
+  ],
   "private": true,
   "type": "module",
   "engines": {
@@ -21,7 +35,8 @@
     "release": "commit-and-tag-version",
     "prepare": "husky",
     "test:e2e": "npm run build && playwright test",
-    "icons": "node scripts/icons.js"
+    "icons": "node scripts/icons.js",
+    "screenshots": "npm run build && node scripts/screenshots.js"
   },
   "lint-staged": {
     "*.{ts,tsx,js}": [

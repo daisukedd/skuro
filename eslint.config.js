@@ -11,6 +11,6 @@ export default defineConfig([
   tseslint.configs.strict,
   tseslint.configs.stylistic,
   { files: ['**/*.tsx'], ...reactHooks.configs.flat.recommended },
-  { files: ['**/*.js'], languageOptions: { globals: globals.node } },
+  { files: ['**/*.js'], languageOptions: { globals: { ...globals.node, chrome: 'readonly' } } },
   prettier,
 ]);
