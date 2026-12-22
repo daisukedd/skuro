@@ -45,8 +45,21 @@ Eight fixed palettes: Neutral, Black, Soft, Warm, Midnight, Forest, Nord and Dra
 
 ## Installation
 
-Skuro is not on the Chrome Web Store yet. To build it you need
-[Node.js](https://nodejs.org/) 24.15+ (LTS) or 26+.
+Skuro is not on the Chrome Web Store yet, so you load it by hand. It needs Chrome 119 or later.
+
+1. Download `skuro-<version>.zip` from the
+   [latest release](https://github.com/daisukedd/skuro/releases/latest) and unzip it into a folder you
+   will keep. Chrome loads the extension from there every time it starts.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and select the unzipped folder.
+4. Pin Skuro from the puzzle icon in the toolbar.
+
+To update, replace the contents of that folder with the new version and click the reload icon on the
+Skuro card in `chrome://extensions`.
+
+### Build from source
+
+You need [Node.js](https://nodejs.org/) 24.15+ (LTS) or 26+.
 
 ```bash
 git clone https://github.com/daisukedd/skuro.git
@@ -55,11 +68,7 @@ npm install
 npm run build
 ```
 
-Then, in Chrome 119 or later:
-
-1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Click **Load unpacked** and select the `dist/` folder.
-3. Pin Skuro from the puzzle icon in the toolbar.
+Then follow the steps above from step 2, selecting the `dist/` folder.
 
 ## Known limitations
 
