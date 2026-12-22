@@ -1,119 +1,115 @@
-# Skuro
+<div align="center">
+  <img src="assets/icon.svg" alt="" width="88" />
+  <h1>Skuro</h1>
+  <p>A Chrome extension that gives every website a dark theme in its own brand color.</p>
 
-Extensão do Chrome (Manifest V3) que aplica modo escuro a qualquer site, preservando as cores de
-destaque, as imagens e o layout das páginas.
+[![CI](https://github.com/daisukedd/skuro/actions/workflows/ci.yml/badge.svg)](https://github.com/daisukedd/skuro/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-- Recalcula cada cor da página, em vez de inverter tudo com um filtro.
-- Mantém intactos os sites que já são escuros e acompanha o botão de tema do próprio site.
-- **Aura:** cada site ganha um escuro próprio, gerado a partir da cor da sua marca, com contraste de
-  leitura AAA entre o texto e o fundo do tema.
-- **Paper:** o site inteiro em tons de cinza, como papel eletrônico, na versão escura ou clara.
-- **Tom:** oito cores fixas (Neutro, Preto, Suave, Quente, Noite, Floresta, Nord e Dracula).
-- **Presets por site:** salve o modo e os ajustes de um site sem afetar os demais.
-- Liga e desliga por site, com ajuste de brilho, contraste, sépia e tons de cinza.
-- Interface em inglês, português do Brasil e espanhol, conforme o idioma do navegador.
-- Atalho `Alt+Shift+K` para ligar ou desligar (configurável em `chrome://extensions/shortcuts`).
+</div>
 
-## Começando
+![The Skuro popup in Aura, Paper and Tone modes](docs/images/popup.png)
 
-Requer Node.js 24.15+ (LTS) ou 26+.
+## Features
+
+Skuro recomputes each color on the page instead of inverting everything, so images, layout and accent
+colors survive. Pick one of three modes:
+
+### Aura
+
+Most dark mode extensions turn every site into the same gray. Aura builds the dark theme from the
+site's own brand color, with a fixed lightness that keeps the theme's text at AAA contrast.
+
+![Three websites with Aura, each with its own dark background](docs/images/aura.png)
+
+### Paper
+
+The whole page in shades of gray, including photos, videos and iframes, for focused reading. It comes
+in dark and light versions, and neither uses pure black or white.
+
+![A website before and after Paper, in dark and light versions](docs/images/paper.png)
+
+### Tone
+
+Eight fixed palettes: Neutral, Black, Soft, Warm, Midnight, Forest, Nord and Dracula.
+
+### And also
+
+- **Site presets:** save a mode and its adjustments for a single site.
+- **Respects dark sites:** pages that are already dark are left alone, and Skuro follows the site's own
+  theme button.
+- **Adjustments:** brightness, contrast, sepia and grayscale.
+- **Shortcut:** `Alt+Shift+K` turns it on or off. Change it in `chrome://extensions/shortcuts`.
+- **Languages:** English, Brazilian Portuguese and Spanish, following the browser.
+- **Private:** no accounts, analytics or tracking. See the [privacy policy](PRIVACY.md).
+
+## Installation
+
+Skuro is not on the Chrome Web Store yet. To build it you need
+[Node.js](https://nodejs.org/) 24.15+ (LTS) or 26+.
 
 ```bash
+git clone https://github.com/daisukedd/skuro.git
+cd skuro
 npm install
 npm run build
 ```
 
-No Chrome:
+Then, in Chrome 119 or later:
 
-1. Abra `chrome://extensions` e ative o **Modo do desenvolvedor**.
-2. Clique em **Carregar sem compactação** e selecione a pasta `dist/`.
-3. Fixe a extensão pelo ícone de quebra-cabeça e clique nela para abrir o popup.
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Click **Load unpacked** and select the `dist/` folder.
+3. Pin Skuro from the puzzle icon in the toolbar.
 
-Durante o desenvolvimento, use `npm run dev` para recompilar a cada alteração. Depois,
-recarregue a extensão em `chrome://extensions`. Mudanças no manifest exigem reiniciar o comando.
+## Known limitations
 
-## Comandos
+- Chrome does not allow extensions on `chrome://` pages or the Chrome Web Store. PDFs are not themed.
+- Text over light images may lose contrast. Turn Skuro off for that site if it bothers you.
+- Switching themes can freeze heavy pages for a moment, usually under a second.
 
-| Comando            | Descrição                                                     |
-| ------------------ | ------------------------------------------------------------- |
-| `npm run dev`      | Build contínuo em `dist/`, com sourcemaps                     |
-| `npm run build`    | Build de produção em `dist/`                                  |
-| `npm run check`    | Formatação, lint, tipos, testes e build (igual à CI)          |
-| `npm run test:e2e` | Testes no Chromium (antes: `npx playwright install chromium`) |
-| `npm run format`   | Formata o código                                              |
-| `npm run release`  | Atualiza versão e changelog, cria commit e tag                |
-| `npm run package`  | Gera `releases/skuro-<versão>.zip` para a Web Store           |
+## Permissions
 
-## Como funciona
+| Permission                        | Why it is needed                                              |
+| --------------------------------- | ------------------------------------------------------------- |
+| Read and change data on all sites | Apply the theme and read style sheets hosted on other domains |
+| `storage`                         | Keep your preferences in this browser                         |
+| `favicon`                         | Read the site's icon, one of the sources of its Aura color    |
+| `scripting`                       | Theme the tabs that are already open when Skuro is installed  |
 
-O cálculo das cores é feito pelo [Dark Reader](https://github.com/darkreader/darkreader) (MIT), usado
-como biblioteca. O Skuro cuida da integração com o navegador:
+## How it works
+
+[Dark Reader](https://github.com/darkreader/darkreader) is used as a library to analyze the page and
+compute its colors. Skuro adds the modes, the detection of dark pages and the browser integration.
 
 ```text
-src/content/      Aplica o tema e detecta páginas que já são escuras
-src/page/         Avisa o motor sobre estilos criados por JavaScript (roda no contexto da página)
-src/background/   Busca CSS e imagens de outras origens; instala as correções por site
-src/popup/        Interface da extensão (React, Tailwind CSS e shadcn/ui)
-src/shared/       Preferências, temas, padrões de URL e correções por site
-public/_locales/  Traduções
-assets/           Ícone em SVG
-src/manifest.ts   Definição do manifest.json
-build/            Plugins do Vite: content scripts e adaptações do motor
-vendor/           Correções por site mantidas pelo projeto Dark Reader
-tests/            Testes unitários e, em tests/e2e/, testes no Chromium
+src/content/      Applies the theme, detects dark pages and the site's color
+src/page/         Reports styles created by JavaScript (runs in the page's context)
+src/background/   Fetches cross-origin CSS and images, installs the site fixes
+src/popup/        The interface: React, Tailwind CSS and shadcn/ui
+src/shared/       Settings, themes, color math, URL patterns
+src/manifest.ts   Source of manifest.json
+public/_locales/  Translations
+build/            Vite plugins that bundle content scripts and adapt the engine
+vendor/           Site fixes maintained by the Dark Reader project
+tests/            Unit tests, and browser tests in tests/e2e/
 ```
 
-O pacote `darkreader` tem versão exata, pois `build/engine.ts` altera trechos dele. Se um trecho mudar
-em uma atualização, o build falha com uma mensagem indicando o que revisar.
+**Where the Aura color comes from:** the page's `theme-color` or, failing that, the dominant color of
+its icon. Only the hue and part of the saturation are used, over fixed lightness values in OKLCH. Sites
+without a distinctive color get the neutral tone.
 
-### Aura
+## Contributing
 
-A cor vem da tag `theme-color` ou, na falta dela, da cor dominante do ícone. Só o matiz e parte da
-saturação são usados: as luminosidades são fixas em OKLCH, o que garante o contraste para qualquer
-marca. Sites sem cor marcante recebem o tom neutro. A cor detectada fica no `localStorage` do próprio
-site, para que a extensão não mantenha uma lista de sites visitados.
+Bug reports, translations and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
-### Tarefas comuns
+## Credits
 
-- **Novo tom:** adicione as cores em `src/shared/themes.ts` e o nome (`tone_<id>`) em cada idioma.
-- **Novo idioma:** copie `public/_locales/en` para a pasta do novo código e traduza as mensagens.
-- **Novo componente shadcn/ui:** `npx shadcn@latest add <componente>`.
-- **Ícone:** edite os SVGs em `assets/` e rode `npm run icons`.
+- [Dark Reader](https://github.com/darkreader/darkreader): color engine and site fixes (MIT).
+- [Geist](https://github.com/vercel/geist-font): interface font (OFL-1.1).
+- [shadcn/ui](https://ui.shadcn.com/) and [Lucide](https://lucide.dev/): components and icons.
 
-### Permissões
+Skuro is an independent project, not affiliated with Dark Reader.
 
-- **Ler e alterar dados em todos os sites:** aplicar o tema e ler folhas de estilo de CDNs.
-- **`storage`:** guardar as preferências, somente neste navegador.
-- **`favicon`:** ler o ícone do site, de onde sai a cor da Aura.
-- **`scripting`:** aplicar o tema às abas já abertas quando a extensão é instalada.
+## License
 
-Nenhum dado é coletado ou enviado. Recursos de outras origens são buscados sem cookies.
-
-### Limitações
-
-- Extensões não rodam em `chrome://`, na Chrome Web Store nem no leitor de PDF.
-- Texto sobre imagens claras pode perder contraste. Nesses casos, desligue o tema no site pelo popup.
-
-## Versionamento
-
-O projeto segue [SemVer](https://semver.org/lang/pt-BR/) e
-[Conventional Commits](https://www.conventionalcommits.org/pt-br/), validados no commit.
-O `package.json` é a única fonte da versão: o manifest é gerado a partir dele.
-
-| Commit                         | A partir de 1.0.0 | Em 0.x |
-| ------------------------------ | ----------------- | ------ |
-| `fix: ...`                     | PATCH             | PATCH  |
-| `feat: ...`                    | MINOR             | PATCH  |
-| `feat!: ...`/`BREAKING CHANGE` | MAJOR             | MINOR  |
-
-```bash
-npm run release -- --first-release    # primeira release: mantém 0.1.0
-npm run release                       # próximas: calcula pelos commits
-npm run release -- --release-as 1.0.0 # define a versão manualmente
-npm run release -- --prerelease beta  # ex.: 1.1.0-beta.0
-git push --follow-tags
-```
-
-O Chrome só aceita números em `version`. Por isso, `1.1.0-beta.0` vira `version: "1.1.0"` e
-`version_name: "1.1.0-beta.0"`. Como a Web Store exige uma `version` maior a cada envio, não publique
-uma pré-release no mesmo item da versão final: use-a para testes locais ou em um item separado.
+[MIT](LICENSE)
